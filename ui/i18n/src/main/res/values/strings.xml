@@ -410,6 +410,7 @@
     <string name="smartplay_enqueue_downloaded_off">Enqueue downloaded turned off so SmartPlay decides what is queued</string>
     <string name="smartplay_both_off">Keep sorted and Enqueue downloaded turned off so SmartPlay decides the queue</string>
     <string name="smartplay_label">SmartPlay</string>
+    <string name="smartplay_play">Play SmartPlay</string>
     <string name="smartplay_generate">Generate SmartPlay</string>
     <string name="smartplay_edit">Edit SmartPlay</string>
     <string name="smartplay_generated">Queue generated from \"%1$s\"</string>

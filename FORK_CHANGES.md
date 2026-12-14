@@ -4,12 +4,17 @@ Every upstream AntennaPod file this fork modifies. Use it as the checklist when 
 
 | Upstream file | Change | Reason |
 | --- | --- | --- |
-| `app/build.gradle` | Last line: `apply from: "../fork.gradle"`. Dependency on `:smartplay:service` | Applies the fork's app ID, app name, provider authority and version. Includes SmartPlay in the app |
+| `app/build.gradle` | Last line: `apply from: "../fork.gradle"`. Dependencies on `:smartplay:service` and `:smartplay:service-interface` | Applies the fork's app ID, app name, provider authority and version. Includes SmartPlay in the app |
 | `gradle.properties` | Last line: `systemProp.org.gradle.internal.repository.max.tentatives=8` | Maven Central sometimes refuses CI downloads with 429. Gradle then retries for about 2 minutes instead of 3 seconds. The setting is internal to Gradle, so check that it still exists after a Gradle upgrade |
 | `settings.gradle` | Includes `:smartplay:service-interface` and `:smartplay:service` | SmartPlay lives in its own modules |
 | `storage/database/.../DBWriter.java` | New method `setQueue(List<FeedItem>)`, above `resetPagedFeedPage` | Lets SmartPlay replace the whole queue in one write. It updates queue tags and the "new" state like `addQueueItem` |
-| `app/.../ui/screen/queue/QueueFragment.java` and `res/menu/queue.xml` | Generate SmartPlay and Edit SmartPlay menu items; the end of `onMenuItemClick` calls `SmartPlayMenuHandler` | Opens SmartPlay from the queue |
-| `app/.../activity/MainActivity.java` | `SmartPlayListFragment` case in `createFragmentInstance` | Registers the SmartPlay screen |
+| `app/.../ui/screen/queue/QueueFragment.java` and `res/menu/queue.xml` | Play SmartPlay, Generate SmartPlay and Edit SmartPlay menu items; the end of `onMenuItemClick` calls `SmartPlayMenuHandler` | Opens SmartPlay from the queue |
+| `app/.../activity/MainActivity.java` | `SmartPlayListFragment` case in `createFragmentInstance`; `SmartPlayMenuHandler.handleIntent` call near the end of `handleNavIntent` | Registers the SmartPlay screen and handles the launcher shortcut |
+| `app/src/main/res/xml/shortcuts.xml` | Play SmartPlay shortcut, first in the list | Launchers usually show only the first four shortcuts |
+| `app/.../ClientConfigurator.java` | `SmartPlayTrigger.setInstance(new SmartPlayTriggerImpl())` | Connects the two hooks below to SmartPlay. Without it they do nothing |
+| `net/download/service/build.gradle` | Dependency on `:smartplay:service-interface` | Lets the two hooks below call SmartPlay |
+| `net/download/service/.../feed/FeedUpdateWorker.java` | `SmartPlayTrigger.onFeedsRefreshed` call after the auto-download in `doWork` | Regenerates the queue after a refresh |
+| `net/download/service/.../episode/EpisodeDownloadWorker.java` | `SmartPlayTrigger.onEpisodeDownloaded` call after a successful download in `performDownload` | Regenerates the queue after a download |
 | `README.md` | Fork notice at the top | Identifies this repo as a fork of AntennaPod (GPLv3) |
 | `CLAUDE.md` | "Fork rules" section below `@AGENTS.md` | Fork-specific instructions for Claude Code |
 | `app/.../ui/screen/preferences/MainPreferencesFragment.java` | App ID check uses Earmark's hashes and wording; Contribute opens `fork_source_url`; User forum has no click listener | Earmark passes the check, and anyone who forks Earmark gets the same reminder |

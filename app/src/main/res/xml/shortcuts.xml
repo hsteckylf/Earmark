@@ -2,6 +2,23 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:enabled="true"
+        android:icon="@drawable/ic_shortcut_smartplay"
+        android:shortcutId="smartplay"
+        android:shortcutShortLabel="@string/smartplay_play">
+        <intent
+            android:action="de.danoeh.antennapod.intents.MAIN_ACTIVITY">
+            <category android:name="android.intent.category.DEFAULT"/>
+            <extra
+                android:name="fragment_tag"
+                android:value="QueueFragment" />
+            <extra
+                android:name="smartplay_play"
+                android:value="true" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
         android:icon="@drawable/ic_shortcut_playlist"
         android:shortcutId="queue"
         android:shortcutShortLabel="@string/queue_label">
