@@ -12,6 +12,7 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
 
     static final String TABLE_LIST = "smartplay_list";
     static final String TABLE_RULE = "smartplay_rule";
+    static final String TABLE_QUEUED = "smartplay_queued";
     static final String TABLE_KEEP_LATEST = "feed_keep_latest";
     static final String TABLE_EPISODE_EVENT = "episode_event";
 
@@ -33,6 +34,8 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
             + "enabled INTEGER NOT NULL DEFAULT 1)";
     private static final String CREATE_INDEX_RULE_LIST =
             "CREATE INDEX smartplay_rule_list ON " + TABLE_RULE + "(list_id, position)";
+    private static final String CREATE_TABLE_QUEUED = "CREATE TABLE " + TABLE_QUEUED + " ("
+            + "item_id INTEGER PRIMARY KEY)";
     private static final String CREATE_TABLE_KEEP_LATEST = "CREATE TABLE " + TABLE_KEEP_LATEST + " ("
             + "feed_url TEXT PRIMARY KEY,"
             + "keep_latest INTEGER NOT NULL)";
@@ -76,6 +79,7 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
         db.execSQL(CREATE_TABLE_LIST);
         db.execSQL(CREATE_TABLE_RULE);
         db.execSQL(CREATE_INDEX_RULE_LIST);
+        db.execSQL(CREATE_TABLE_QUEUED);
         db.execSQL(CREATE_TABLE_KEEP_LATEST);
         db.execSQL(CREATE_TABLE_EPISODE_EVENT);
         db.execSQL(CREATE_INDEX_EPISODE_EVENT_AT);
