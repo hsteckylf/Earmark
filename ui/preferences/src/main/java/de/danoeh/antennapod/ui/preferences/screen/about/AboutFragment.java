@@ -44,6 +44,14 @@ public class AboutFragment extends AnimatedPreferenceFragment {
             }
             return true;
         });
+        findPreference("about_fork").setOnPreferenceClickListener((preference) -> {
+            IntentUtils.openInBrowser(getContext(), getString(R.string.fork_source_url));
+            return true;
+        });
+        findPreference("about_upstream").setOnPreferenceClickListener((preference) -> {
+            IntentUtils.openInBrowser(getContext(), "https://github.com/AntennaPod/AntennaPod");
+            return true;
+        });
         findPreference("about_contributors").setOnPreferenceClickListener((preference) -> {
             getParentFragmentManager().beginTransaction()
                     .replace(R.id.settingsContainer, new ContributorsPagerFragment())

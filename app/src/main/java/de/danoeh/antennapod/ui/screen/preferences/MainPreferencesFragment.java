@@ -28,13 +28,14 @@ public class MainPreferencesFragment extends AnimatedPreferenceFragment {
     private static final String PREF_SCREEN_IMPORT_EXPORT = "prefScreenImportExport";
     private static final String PREF_SCREEN_SYNCHRONIZATION = "prefScreenSynchronization";
     private static final String PREF_DOCUMENTATION = "prefDocumentation";
-    private static final String PREF_VIEW_FORUM = "prefViewForum";
     private static final String PREF_SEND_BUG_REPORT = "prefSendBugReport";
     private static final String PREF_CATEGORY_PROJECT = "project";
     private static final String PREF_ABOUT = "prefAbout";
     private static final String PREF_NOTIFICATION = "notifications";
     private static final String PREF_CONTRIBUTE = "prefContribute";
     private static final String PREF_SCREEN_PARENTAL_CONTROL = "prefScreenParentalControl";
+    static final int PACKAGE_HASH_RELEASE = -112652863;
+    static final int PACKAGE_HASH_DEBUG = 88964070;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -43,29 +44,32 @@ public class MainPreferencesFragment extends AnimatedPreferenceFragment {
         setupSearch();
         setParentalControlsVisibility();
 
-        // If you are writing a spin-off, please update the details on screens like "About" and "Report bug"
-        // and afterwards remove the following lines. Please keep in mind that AntennaPod is licensed under the GPL.
+        // If you are writing a spin-off of Earmark, please update the details on screens like "About" and "Report bug"
+        // so that they refer to your own project. The full list is in FORK_CHANGES.md, "If you fork Earmark".
+        // Afterwards, set PACKAGE_HASH_RELEASE and PACKAGE_HASH_DEBUG to the String.hashCode() of your own
+        // application IDs. Please keep this check, so that spin-offs of your application get the same reminder.
+        // Please keep in mind that AntennaPod and Earmark are licensed under the GPL.
         // This means that your application needs to be open-source under the GPL, too.
         // It must also include a prominent copyright notice.
         int packageHash = getContext().getPackageName().hashCode();
-        if (packageHash != 1790437538 && packageHash != -1190467065) {
+        if (packageHash != PACKAGE_HASH_RELEASE && packageHash != PACKAGE_HASH_DEBUG) {
             findPreference(PREF_CATEGORY_PROJECT).setVisible(false);
             Preference copyrightNotice = new Preference(getContext());
             copyrightNotice.setIcon(R.drawable.ic_info_white);
             copyrightNotice.getIcon().mutate()
                     .setColorFilter(new PorterDuffColorFilter(0xffcc0000, PorterDuff.Mode.MULTIPLY));
-            copyrightNotice.setSummary("This application is based on AntennaPod."
-                    + " The AntennaPod team does NOT provide support for this unofficial version."
+            copyrightNotice.setSummary("This application is based on Earmark, a modified version of AntennaPod."
+                    + " The Earmark and AntennaPod developers do NOT provide support for this unofficial version."
                     + " If you can read this message, the developers of this modification"
                     + " violate the GNU General Public License (GPL).");
             findPreference(PREF_CATEGORY_PROJECT).getParent().addPreference(copyrightNotice);
-        } else if (packageHash == -1190467065) {
+        } else if (packageHash == PACKAGE_HASH_DEBUG) {
             Preference debugNotice = new Preference(getContext());
             debugNotice.setIcon(R.drawable.ic_info_white);
             debugNotice.getIcon().mutate()
                     .setColorFilter(new PorterDuffColorFilter(0xffcc0000, PorterDuff.Mode.MULTIPLY));
             debugNotice.setOrder(-1);
-            debugNotice.setSummary("This is a development version of AntennaPod and not meant for daily use");
+            debugNotice.setSummary("This is a development version of Earmark and not meant for daily use");
             findPreference(PREF_CATEGORY_PROJECT).getParent().addPreference(debugNotice);
         }
     }
@@ -113,12 +117,8 @@ public class MainPreferencesFragment extends AnimatedPreferenceFragment {
             IntentUtils.openInBrowser(getContext(), "https://antennapod.org/documentation/");
             return true;
         });
-        findPreference(PREF_VIEW_FORUM).setOnPreferenceClickListener(preference -> {
-            IntentUtils.openInBrowser(getContext(), "https://forum.antennapod.org/");
-            return true;
-        });
         findPreference(PREF_CONTRIBUTE).setOnPreferenceClickListener(preference -> {
-            IntentUtils.openInBrowser(getContext(), "https://antennapod.org/contribute/");
+            IntentUtils.openInBrowser(getContext(), getString(R.string.fork_source_url));
             return true;
         });
         findPreference(PREF_SEND_BUG_REPORT).setOnPreferenceClickListener(preference -> {
