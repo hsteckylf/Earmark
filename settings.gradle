@@ -41,6 +41,9 @@ include ':playback:base'
 include ':playback:cast'
 include ':playback:service'
 
+include ':smartplay:service-interface'
+include ':smartplay:service'
+
 include ':storage:database'
 include ':storage:database-maintenance-service'
 include ':storage:importexport'
