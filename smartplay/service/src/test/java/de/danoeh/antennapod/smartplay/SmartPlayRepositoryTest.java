@@ -97,6 +97,22 @@ public class SmartPlayRepositoryTest {
     }
 
     @Test
+    public void testSaveListReplacesRules() {
+        SmartPlayList list = new SmartPlayList("List");
+        list.getRules().add(new SmartPlayRule(SourceType.FEED, "a", 1, PickOrder.LATEST));
+        repository.saveList(list);
+        assertRules(list.getId(), "a");
+
+        list = repository.getList(list.getId());
+        list.setName("Renamed");
+        list.getRules().add(0, new SmartPlayRule(SourceType.FEED, "b", 1, PickOrder.LATEST));
+        repository.saveList(list);
+        assertEquals(1, repository.getLists().size());
+        assertEquals("Renamed", repository.getLists().get(0).getName());
+        assertRules(list.getId(), "b", "a");
+    }
+
+    @Test
     public void testDeleteListDeletesItsRules() {
         long listId = insertList("List", "a", "b");
         repository.deleteList(listId);

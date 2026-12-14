@@ -67,6 +67,20 @@ public class SmartPlayRepository {
         });
     }
 
+    public void saveList(@NonNull SmartPlayList list) {
+        if (list.getId() == 0) {
+            insertList(list);
+            return;
+        }
+        runInTransaction(db -> {
+            updateList(list);
+            db.delete(SmartPlayDatabase.TABLE_RULE, "list_id = ?", args(list.getId()));
+            for (int i = 0; i < list.getRules().size(); i++) {
+                insertRuleAt(db, list.getId(), list.getRules().get(i), i);
+            }
+        });
+    }
+
     public void deleteList(long listId) {
         database.getWritableDatabase().delete(SmartPlayDatabase.TABLE_LIST, WHERE_ID, args(listId));
     }

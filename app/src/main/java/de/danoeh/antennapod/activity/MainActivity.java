@@ -77,6 +77,7 @@ import de.danoeh.antennapod.ui.screen.home.HomeFragment;
 import de.danoeh.antennapod.ui.screen.playback.audio.AudioPlayerFragment;
 import de.danoeh.antennapod.ui.screen.preferences.PreferenceActivity;
 import de.danoeh.antennapod.ui.screen.queue.QueueFragment;
+import de.danoeh.antennapod.ui.screen.smartplay.SmartPlayListFragment;
 import de.danoeh.antennapod.ui.screen.rating.RatingDialogManager;
 import de.danoeh.antennapod.ui.screen.subscriptions.SubscriptionFragment;
 import de.danoeh.antennapod.ui.statistics.StatisticsFragment;
@@ -452,6 +453,9 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
                 break;
             case DiscoveryFragment.TAG:
                 fragment = new DiscoveryFragment();
+                break;
+            case SmartPlayListFragment.TAG:
+                fragment = new SmartPlayListFragment();
                 break;
             default:
                 // default to home screen

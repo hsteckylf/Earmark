@@ -120,6 +120,21 @@ public class SmartPlayGenerateTest {
     }
 
     @Test
+    public void testPreviewMatchesGenerateAndChangesNothing() throws Exception {
+        DBWriter.setQueue(Collections.singletonList(episode(other, "manual", 1))).get();
+        episode(news, "monday", 1);
+        List<String> preview = new ArrayList<>();
+        for (SmartPlayEpisode episode : SmartPlayGenerator.preview(repository, list)) {
+            preview.add(episode.item.getTitle());
+        }
+        assertQueue("manual");
+        assertEquals(Collections.emptySet(), repository.getQueuedBySmartPlay());
+        generate();
+        assertQueue(preview.toArray(new String[0]));
+        assertQueue("monday", "manual");
+    }
+
+    @Test
     public void testTurnsOffKeepSorted() throws Exception {
         UserPreferences.setQueueKeepSorted(true);
         generate();

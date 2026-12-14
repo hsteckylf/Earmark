@@ -143,8 +143,8 @@ public class SmartPlayGeneratorTest {
         rule(SourceType.FEED, "a", 1, PickOrder.LATEST);
         List<FeedItem> queue = Arrays.asList(manual, a2, a1);
         assertEquals(Arrays.asList("a2", "manual", "a1"), generate(null, queue, 0));
-        assertEquals(Arrays.asList("a2", "manual"), titles(SmartPlayGenerator.buildQueue(list, candidates, null,
-                queue, Collections.singleton(manual.getId()), new Random(0))));
+        assertEquals(Arrays.asList("a2", "manual"), episodeTitles(SmartPlayGenerator.buildQueue(list, candidates,
+                null, queue, Collections.singleton(manual.getId()), new Random(0))));
         list.setKeepManualItems(false);
         assertEquals(Collections.singletonList("a2"), generate(null, queue, 0));
     }
@@ -162,6 +162,21 @@ public class SmartPlayGeneratorTest {
         assertQueue("a1");
         list.getRules().get(3).setEnabled(false);
         assertQueue();
+    }
+
+    @Test
+    public void testEpisodesKnowWhichRulePickedThem() {
+        final FeedItem current = episode(feed("a"), "current", 1);
+        final FeedItem manual = episode(feed("b"), "manual", 1);
+        episode(feed("c"), "c1", 1);
+        rule(SourceType.FEED, "missing", 1, PickOrder.LATEST);
+        rule(SourceType.FEED, "c", 1, PickOrder.LATEST);
+        List<Integer> rules = new ArrayList<>();
+        for (SmartPlayEpisode episode : SmartPlayGenerator.buildQueue(list, candidates, current,
+                Collections.singletonList(manual), Collections.singleton(manual.getId()), new Random(0))) {
+            rules.add(episode.rule);
+        }
+        assertEquals(Arrays.asList(SmartPlayEpisode.CURRENT, 1, SmartPlayEpisode.MANUAL), rules);
     }
 
     @Test
@@ -237,7 +252,16 @@ public class SmartPlayGeneratorTest {
         for (FeedItem item : queue) {
             manualItems.add(item.getId());
         }
-        return titles(SmartPlayGenerator.buildQueue(list, candidates, current, queue, manualItems, new Random(seed)));
+        return episodeTitles(SmartPlayGenerator.buildQueue(list, candidates, current, queue, manualItems,
+                new Random(seed)));
+    }
+
+    private static List<String> episodeTitles(List<SmartPlayEpisode> episodes) {
+        List<FeedItem> items = new ArrayList<>();
+        for (SmartPlayEpisode episode : episodes) {
+            items.add(episode.item);
+        }
+        return titles(items);
     }
 
     private static List<String> titles(List<FeedItem> items) {

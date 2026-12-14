@@ -32,6 +32,7 @@ import de.danoeh.antennapod.event.MessageEvent;
 import de.danoeh.antennapod.event.playback.SpeedChangedEvent;
 import de.danoeh.antennapod.ui.screen.InboxFragment;
 import de.danoeh.antennapod.ui.screen.SearchFragment;
+import de.danoeh.antennapod.ui.screen.smartplay.SmartPlayMenuHandler;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.ui.episodes.PlaybackSpeedUtils;
 import de.danoeh.antennapod.ui.view.FloatingSelectMenu;
@@ -321,7 +322,7 @@ public class QueueFragment extends Fragment implements MaterialToolbar.OnMenuIte
                             FeedItemFilter.INCLUDE_ALL_FEED_STATES)));
             return true;
         }
-        return false;
+        return SmartPlayMenuHandler.onMenuItemClick((MainActivity) requireActivity(), itemId);
     }
 
     private void toggleQueueLock() {

@@ -45,11 +45,12 @@ public class SmartPlayGenerator {
                                      @NonNull SmartPlayList list) {
         List<FeedItem> oldQueue = DBReader.getQueue();
         Set<Long> manualItems = getManualItems(oldQueue, repository.getQueuedBySmartPlay());
-        List<FeedItem> queue = loadAndBuildQueue(list, oldQueue, manualItems);
+        List<FeedItem> queue = new ArrayList<>();
         Set<Long> queuedBySmartPlay = new HashSet<>();
-        for (FeedItem item : queue) {
-            if (!manualItems.contains(item.getId())) {
-                queuedBySmartPlay.add(item.getId());
+        for (SmartPlayEpisode episode : loadAndBuildQueue(list, oldQueue, manualItems)) {
+            queue.add(episode.item);
+            if (!manualItems.contains(episode.item.getId())) {
+                queuedBySmartPlay.add(episode.item.getId());
             }
         }
         repository.setQueuedBySmartPlay(queuedBySmartPlay);
@@ -61,8 +62,14 @@ public class SmartPlayGenerator {
     }
 
     @NonNull
-    private static List<FeedItem> loadAndBuildQueue(@NonNull SmartPlayList list, @NonNull List<FeedItem> oldQueue,
-                                                    @NonNull Set<Long> manualItems) {
+    public static List<SmartPlayEpisode> preview(@NonNull SmartPlayRepository repository,
+                                                 @NonNull SmartPlayList list) {
+        List<FeedItem> queue = DBReader.getQueue();
+        return loadAndBuildQueue(list, queue, getManualItems(queue, repository.getQueuedBySmartPlay()));
+    }
+
+    private static List<SmartPlayEpisode> loadAndBuildQueue(SmartPlayList list, List<FeedItem> oldQueue,
+                                                            Set<Long> manualItems) {
         FeedItemFilter filter = new FeedItemFilter(FeedItemFilter.UNPLAYED, FeedItemFilter.DOWNLOADED,
                 FeedItemFilter.INCLUDE_SUBSCRIBED);
         List<FeedItem> candidates = DBReader.getEpisodes(0, Integer.MAX_VALUE, filter, SortOrder.DATE_NEW_OLD);
@@ -82,17 +89,18 @@ public class SmartPlayGenerator {
     }
 
     @NonNull
-    static List<FeedItem> buildQueue(@NonNull SmartPlayList list, @NonNull List<FeedItem> candidates,
-                                     @Nullable FeedItem current, @NonNull List<FeedItem> queue,
-                                     @NonNull Set<Long> manualItems, @NonNull Random random) {
-        List<FeedItem> result = new ArrayList<>();
+    static List<SmartPlayEpisode> buildQueue(@NonNull SmartPlayList list, @NonNull List<FeedItem> candidates,
+                                             @Nullable FeedItem current, @NonNull List<FeedItem> queue,
+                                             @NonNull Set<Long> manualItems, @NonNull Random random) {
+        List<SmartPlayEpisode> result = new ArrayList<>();
         Set<Long> seen = new HashSet<>();
         if (current != null) {
-            result.add(current);
+            result.add(new SmartPlayEpisode(current, SmartPlayEpisode.CURRENT));
             seen.add(current.getId());
         }
 
-        for (SmartPlayRule rule : list.getRules()) {
+        for (int i = 0; i < list.getRules().size(); i++) {
+            SmartPlayRule rule = list.getRules().get(i);
             if (!rule.isEnabled()) {
                 continue;
             }
@@ -103,14 +111,14 @@ public class SmartPlayGenerator {
                 }
             }
             if (pool.isEmpty()) {
-                Log.d(TAG, "No episodes for rule " + rule.getPosition());
+                Log.d(TAG, "No episodes for rule " + i);
                 continue;
             }
             sort(pool, rule.getPickOrder(), random);
             int count = rule.getCount() == SmartPlayRule.COUNT_ALL
                     ? pool.size() : Math.min(rule.getCount(), pool.size());
             for (FeedItem item : pool.subList(0, count)) {
-                result.add(item);
+                result.add(new SmartPlayEpisode(item, i));
                 seen.add(item.getId());
             }
         }
@@ -118,7 +126,7 @@ public class SmartPlayGenerator {
         if (list.isKeepManualItems()) {
             for (FeedItem item : queue) {
                 if (manualItems.contains(item.getId()) && seen.add(item.getId())) {
-                    result.add(item);
+                    result.add(new SmartPlayEpisode(item, SmartPlayEpisode.MANUAL));
                 }
             }
         }
