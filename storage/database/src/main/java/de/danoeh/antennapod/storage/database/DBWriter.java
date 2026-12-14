@@ -631,6 +631,43 @@ public class DBWriter {
         adapter.close();
     }
 
+    public static Future<?> setQueue(final List<FeedItem> items) {
+        return runOnDbThread(() -> {
+            final PodDBAdapter adapter = PodDBAdapter.getInstance();
+            adapter.open();
+            final List<FeedItem> oldQueue = DBReader.getQueue();
+            final List<FeedItem> queue = new ArrayList<>(items);
+
+            List<FeedItem> markAsUnplayed = new ArrayList<>();
+            List<FeedItem> updatedItems = new ArrayList<>();
+            for (FeedItem item : queue) {
+                if (!itemListContains(oldQueue, item.getId())) {
+                    item.addTag(FeedItem.TAG_QUEUE);
+                    updatedItems.add(item);
+                    if (item.isNew()) {
+                        markAsUnplayed.add(item);
+                    }
+                }
+            }
+            for (FeedItem item : oldQueue) {
+                if (!itemListContains(queue, item.getId())) {
+                    item.removeTag(FeedItem.TAG_QUEUE);
+                    updatedItems.add(item);
+                }
+            }
+
+            adapter.setQueue(queue);
+            adapter.close();
+            EventBus.getDefault().post(QueueEvent.setQueue(queue));
+            if (!updatedItems.isEmpty()) {
+                EventBus.getDefault().post(new FeedItemEvent(updatedItems, false));
+            }
+            if (!markAsUnplayed.isEmpty()) {
+                DBWriter.markItemsPlayed(FeedItem.UNPLAYED, false, markAsUnplayed);
+            }
+        });
+    }
+
     public static Future<?> resetPagedFeedPage(Feed feed) {
         return runOnDbThread(() -> {
             final PodDBAdapter adapter = PodDBAdapter.getInstance();
