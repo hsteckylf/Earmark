@@ -1,3 +1,5 @@
+> Earmark is a fork of [AntennaPod](https://github.com/AntennaPod/AntennaPod), licensed under GPLv3.
+
 # AntennaPod
 
 [![GitHub check runs](https://img.shields.io/github/actions/workflow/status/AntennaPod/AntennaPod/checks.yml?branch=develop)](https://github.com/AntennaPod/AntennaPod/actions/workflows/checks.yml?query=branch%3Adevelop)

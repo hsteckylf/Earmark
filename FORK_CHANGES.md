@@ -1,0 +1,29 @@
+# Fork changes
+
+Every upstream AntennaPod file this fork modifies. Use it as the checklist when merging an upstream release: if one of these files conflicts, re-apply the change listed here.
+
+| Upstream file | Change | Reason |
+| --- | --- | --- |
+| `app/build.gradle` | Last line: `apply from: "../fork.gradle"` | Applies the fork's app ID, app name, provider authority and version |
+| `README.md` | Fork notice at the top | Identifies this repo as a fork of AntennaPod (GPLv3) |
+| `CLAUDE.md` | "Fork rules" section below `@AGENTS.md` | Fork-specific instructions for Claude Code |
+| `app/.../ui/screen/preferences/MainPreferencesFragment.java` | App ID check uses Earmark's hashes and wording; Contribute opens `fork_source_url`; User forum has no click listener | Earmark passes the check, and anyone who forks Earmark gets the same reminder |
+| `ui/preferences/src/main/res/xml/preferences.xml` | User forum entry hidden | Earmark users should not ask the AntennaPod forum for support |
+| `ui/preferences/src/main/res/xml/preferences_about.xml` and `.../screen/about/AboutFragment.java` | `about_fork` and `about_upstream` entries | GPLv3 notice that this is a modified version, with links to both sources |
+| `ui/preferences/.../screen/bugreport/BugReportFragment.java` and `res/layout/bug_report_fragment.xml` | GitHub button opens this repo's issues; forum button hidden | Bug reports reach this repo, not AntennaPod |
+| `ui/preferences/.../screen/bugreport/BugReportViewModel.java` | Copied reports say "Earmark version" | Reports identify the fork |
+| `ui/i18n/src/main/res/values/strings.xml` | `fork_source_url`, `about_fork_*` and `about_upstream_*` added; `report_bug_message` and `antennapod_version` reworded | Text for the screens above |
+| `app/src/androidTest/.../ui/AboutFragmentTest.java` | Tests for the fork notice and Report bug; checks scroll to the entry first | Covers the screens above |
+| `.github/ISSUE_TEMPLATE/*.yml` | Links and app name refer to Earmark | Bug reports reach this repo, not AntennaPod |
+
+## If you fork Earmark
+
+Settings hides the About and Report bug screens and shows a GPL violation notice when the application ID is not Earmark's. `ForkIdentityTest` and `AboutFragmentTest` fail for the same reason. Keep the check and the tests, and make them yours:
+
+1. Set your own application ID and app name in `fork.gradle`.
+2. Set `fork_source_url` in `ui/i18n/src/main/res/values/strings.xml` to your public repository. About, Contribute and Report bug all use it.
+3. Replace "Earmark" in the other strings listed above, in `BugReportViewModel.java` and in `.github/ISSUE_TEMPLATE/`. In the About entries, credit both AntennaPod and Earmark, and state the date of your changes.
+4. Update the wording of the notices in `MainPreferencesFragment.java` so that they name your app.
+5. Set `PACKAGE_HASH_RELEASE` and `PACKAGE_HASH_DEBUG` in `MainPreferencesFragment.java` to the `String.hashCode()` of your release and debug application IDs. When `ForkIdentityTest` fails, its message includes the value for that variant.
+
+Your app must stay open source under the GPLv3, keep the existing copyright, license and contributor screens, and say prominently that it is a modified version.

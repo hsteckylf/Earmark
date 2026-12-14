@@ -62,7 +62,8 @@
         <Preference
             android:key="prefViewForum"
             android:title="@string/visit_user_forum"
-            android:icon="@drawable/ic_chat" />
+            android:icon="@drawable/ic_chat"
+            search:isPreferenceVisible="false" />
         <Preference
             android:key="prefContribute"
             android:title="@string/pref_contribute"

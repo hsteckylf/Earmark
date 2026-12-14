@@ -5,6 +5,16 @@
     <Preference
             android:layout="@layout/about_teaser"/>
     <Preference
+            android:key="about_fork"
+            android:icon="@drawable/ic_info"
+            android:summary="@string/about_fork_summary"
+            android:title="@string/about_fork_title"/>
+    <Preference
+            android:key="about_upstream"
+            android:icon="@drawable/ic_info"
+            android:summary="@string/about_upstream_summary"
+            android:title="@string/about_upstream_title"/>
+    <Preference
             android:key="about_version"
             android:title="@string/antennapod_version"
             android:icon="@drawable/ic_star"
