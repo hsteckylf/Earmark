@@ -407,6 +407,8 @@
     <string name="sort">Sort</string>
     <string name="keep_sorted">Keep sorted</string>
     <string name="smartplay_keep_sorted_off">Keep sorted turned off so SmartPlay order sticks</string>
+    <string name="smartplay_enqueue_downloaded_off">Enqueue downloaded turned off so SmartPlay decides what is queued</string>
+    <string name="smartplay_both_off">Keep sorted and Enqueue downloaded turned off so SmartPlay decides the queue</string>
     <string name="smartplay_label">SmartPlay</string>
     <string name="smartplay_generate">Generate SmartPlay</string>
     <string name="smartplay_edit">Edit SmartPlay</string>

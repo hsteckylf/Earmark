@@ -17,7 +17,6 @@ import de.danoeh.antennapod.event.MessageEvent;
 import de.danoeh.antennapod.smartplay.SmartPlayGenerator;
 import de.danoeh.antennapod.smartplay.SmartPlayList;
 import de.danoeh.antennapod.smartplay.SmartPlayRepository;
-import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Single;
@@ -79,12 +78,12 @@ public class SmartPlayMenuHandler {
     }
 
     private static void generate(Context context, SmartPlayRepository repository, SmartPlayList list) {
-        boolean wasKeepSorted = UserPreferences.isQueueKeepSorted();
+        boolean changesSettings = SmartPlayGenerator.hasConflictingSettings();
         Completable.fromAction(() -> SmartPlayGenerator.generate(context, repository, list).get())
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(() -> {
-                    if (!wasKeepSorted) {
+                    if (!changesSettings) {
                         EventBus.getDefault().post(new MessageEvent(
                                 context.getString(R.string.smartplay_generated, list.getName())));
                     }

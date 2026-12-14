@@ -5,6 +5,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.preference.PreferenceManager;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -32,6 +33,7 @@ import de.danoeh.antennapod.storage.preferences.UserPreferences;
 
 public class SmartPlayGenerator {
     private static final String TAG = "SmartPlayGenerator";
+    private static final String PREF_ENQUEUE_DOWNLOADED = "prefEnqueueDownloaded";
     private static final FeedItemPubdateComparator NEWEST_FIRST = new FeedItemPubdateComparator();
     static final Comparator<FeedItem> LATEST = (lhs, rhs) -> {
         int result = NEWEST_FIRST.compare(lhs, rhs);
@@ -54,11 +56,27 @@ public class SmartPlayGenerator {
             }
         }
         repository.setQueuedBySmartPlay(queuedBySmartPlay);
-        if (UserPreferences.isQueueKeepSorted()) {
-            UserPreferences.setQueueKeepSorted(false);
-            EventBus.getDefault().post(new MessageEvent(context.getString(R.string.smartplay_keep_sorted_off)));
-        }
+        turnOffConflictingSettings(context);
         return DBWriter.setQueue(queue);
+    }
+
+    public static boolean hasConflictingSettings() {
+        return UserPreferences.isQueueKeepSorted() || UserPreferences.enqueueDownloadedEpisodes();
+    }
+
+    private static void turnOffConflictingSettings(Context context) {
+        if (!hasConflictingSettings()) {
+            return;
+        }
+        int message = R.string.smartplay_keep_sorted_off;
+        if (UserPreferences.enqueueDownloadedEpisodes()) {
+            message = UserPreferences.isQueueKeepSorted()
+                    ? R.string.smartplay_both_off : R.string.smartplay_enqueue_downloaded_off;
+        }
+        UserPreferences.setQueueKeepSorted(false);
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putBoolean(PREF_ENQUEUE_DOWNLOADED, false).apply();
+        EventBus.getDefault().post(new MessageEvent(context.getString(message)));
     }
 
     @NonNull
