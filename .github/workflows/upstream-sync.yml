@@ -1,0 +1,36 @@
+name: Upstream release check
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+      - name: Merge newest upstream release if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "earmark-bot"
+          git config user.email "earmark-bot@users.noreply.github.com"
+          git remote add upstream https://github.com/AntennaPod/AntennaPod.git
+          git fetch upstream --tags --quiet
+          TAG=$(git tag --list | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          if git merge-base --is-ancestor "$TAG" HEAD; then echo "Already on $TAG"; exit 0; fi
+          if git ls-remote --exit-code --heads origin "merge/$TAG" >/dev/null; then echo "PR already open"; exit 0; fi
+          if [ -n "$(gh issue list --state open --search "$TAG in:title" --json number -q '.[].number')" ]; then exit 0; fi
+          git switch -c "merge/$TAG"
+          if git merge --no-edit "$TAG" && git push -u origin "merge/$TAG"; then
+            gh pr create --base main --head "merge/$TAG" --title "Merge upstream AntennaPod $TAG" \
+              --body "Automated merge of upstream release $TAG. Close and reopen this PR to start the required checks, and merge it with a merge commit, not a squash. Build it, run the manual checks, then merge and tag v$TAG-em.1."
+          else
+            gh issue create --title "Upstream $TAG needs a manual merge" \
+              --body "Either git merge $TAG conflicted, or it changes workflow files, which this workflow may not push. Merge it by hand using FORK_CHANGES.md."
+          fi

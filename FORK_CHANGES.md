@@ -5,6 +5,7 @@ Every upstream AntennaPod file this fork modifies. Use it as the checklist when 
 | Upstream file | Change | Reason |
 | --- | --- | --- |
 | `app/build.gradle` | Last line: `apply from: "../fork.gradle"` | Applies the fork's app ID, app name, provider authority and version |
+| `gradle.properties` | Last line: `systemProp.org.gradle.internal.repository.max.tentatives=8` | Maven Central sometimes refuses CI downloads with 429. Gradle then retries for about 2 minutes instead of 3 seconds. The setting is internal to Gradle, so check that it still exists after a Gradle upgrade |
 | `README.md` | Fork notice at the top | Identifies this repo as a fork of AntennaPod (GPLv3) |
 | `CLAUDE.md` | "Fork rules" section below `@AGENTS.md` | Fork-specific instructions for Claude Code |
 | `app/.../ui/screen/preferences/MainPreferencesFragment.java` | App ID check uses Earmark's hashes and wording; Contribute opens `fork_source_url`; User forum has no click listener | Earmark passes the check, and anyone who forks Earmark gets the same reminder |
