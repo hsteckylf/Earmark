@@ -1,0 +1,22 @@
+// fork.gradle (repo root), applied from the last line of app/build.gradle:
+//   apply from: "../fork.gradle"
+def forkId = "io.github.hsteckylf.earmark"
+def forkBuild = (project.findProperty("forkBuild") ?: "1").toInteger()
+def forkVersion = project.findProperty("forkVersion")
+android {
+    defaultConfig {
+        applicationId forkId
+        versionCode 100000 + forkBuild
+        versionName forkVersion ?: "${versionName}-dev"
+    }
+    buildTypes {
+        debug {
+            resValue "string", "app_name", "Earmark Debug"
+            resValue "string", "provider_authority", "${forkId}.debug.provider"
+        }
+        release {
+            resValue "string", "app_name", "Earmark"
+            resValue "string", "provider_authority", "${forkId}.provider"
+        }
+    }
+}
