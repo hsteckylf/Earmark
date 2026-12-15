@@ -68,3 +68,4 @@ include ':ui:preferences'
 include ':ui:statistics'
 include ':ui:widget'
 include ':ui:transcript'
+apply from: "fork-ci.gradle"
