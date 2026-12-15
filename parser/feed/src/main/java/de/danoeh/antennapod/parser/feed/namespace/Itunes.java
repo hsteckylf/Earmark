@@ -8,6 +8,7 @@ import androidx.core.text.HtmlCompat;
 import de.danoeh.antennapod.parser.feed.HandlerState;
 import de.danoeh.antennapod.parser.feed.element.SyndElement;
 import de.danoeh.antennapod.parser.feed.util.DurationParser;
+import de.danoeh.antennapod.smartplay.serviceinterface.EpisodeMetaCollector;
 import org.xml.sax.Attributes;
 
 
@@ -55,6 +56,7 @@ public class Itunes extends Namespace {
         if (TextUtils.isEmpty(content)) {
             return;
         }
+        EpisodeMetaCollector.getInstance().onItunesElement(localName, content, state.getCurrentItem());
 
         if (AUTHOR.equals(localName) && state.getFeed() != null && state.getTagstack().size() <= 3) {
             String contentFromHtml = HtmlCompat.fromHtml(content, HtmlCompat.FROM_HTML_MODE_COMPACT).toString();

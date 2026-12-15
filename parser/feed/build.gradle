@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation project(':model')
+    implementation project(':smartplay:service-interface')
 
     annotationProcessor libs.androidx.annotation
 
