@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.smartplay.serviceinterface.EpisodeActivityLog;
+import de.danoeh.antennapod.smartplay.serviceinterface.EpisodeMetaCollector;
 import de.danoeh.antennapod.smartplay.serviceinterface.SmartPlayTrigger;
 
 public class SmartPlayTriggerImpl extends SmartPlayTrigger {
@@ -22,6 +23,9 @@ public class SmartPlayTriggerImpl extends SmartPlayTrigger {
     public void onFeedsRefreshed(Context context) {
         try {
             new EpisodeHistory(context).prune(System.currentTimeMillis());
+            if (EpisodeMetaCollector.getInstance() instanceof EpisodeNumbers) {
+                ((EpisodeNumbers) EpisodeMetaCollector.getInstance()).flush();
+            }
         } catch (RuntimeException e) {
             Log.e(TAG, Log.getStackTraceString(e));
         }

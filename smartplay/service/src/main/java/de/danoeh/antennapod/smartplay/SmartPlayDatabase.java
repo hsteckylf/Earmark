@@ -8,13 +8,14 @@ import androidx.annotation.NonNull;
 
 public class SmartPlayDatabase extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "SmartPlay.db";
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     static final String TABLE_LIST = "smartplay_list";
     static final String TABLE_RULE = "smartplay_rule";
     static final String TABLE_QUEUED = "smartplay_queued";
     static final String TABLE_KEEP_LATEST = "feed_keep_latest";
     static final String TABLE_EPISODE_EVENT = "episode_event";
+    static final String TABLE_EPISODE_META = "episode_meta";
 
     private static final String CREATE_TABLE_LIST = "CREATE TABLE " + TABLE_LIST + " ("
             + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -58,6 +59,13 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
 
     private static SmartPlayDatabase instance;
 
+    private static final String CREATE_TABLE_EPISODE_META = "CREATE TABLE " + TABLE_EPISODE_META + " ("
+            + "feed_url TEXT NOT NULL,"
+            + "episode_key TEXT NOT NULL,"
+            + "episode_number INTEGER,"
+            + "season INTEGER,"
+            + "PRIMARY KEY (feed_url, episode_key))";
+
     SmartPlayDatabase(@NonNull Context context) {
         super(context.getApplicationContext(), DATABASE_NAME, null, VERSION);
     }
@@ -84,9 +92,13 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
         db.execSQL(CREATE_TABLE_EPISODE_EVENT);
         db.execSQL(CREATE_INDEX_EPISODE_EVENT_AT);
         db.execSQL(CREATE_INDEX_EPISODE_EVENT_EPISODE);
+        db.execSQL(CREATE_TABLE_EPISODE_META);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        if (oldVersion < 2) {
+            db.execSQL(CREATE_TABLE_EPISODE_META);
+        }
     }
 }
