@@ -71,6 +71,8 @@ class EpisodeHistoryText {
                 return context.getString(R.string.episode_event_marked_unplayed);
             case EpisodeEvent.DELETED:
                 return context.getString(R.string.episode_event_deleted);
+            case EpisodeEvent.PAUSED_SILENT:
+                return context.getString(R.string.episode_event_paused_silent);
             default:
                 return event;
         }
