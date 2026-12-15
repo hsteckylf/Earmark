@@ -4,7 +4,7 @@ Every upstream AntennaPod file this fork modifies. Use it as the checklist when 
 
 | Upstream file | Change | Reason |
 | --- | --- | --- |
-| `app/build.gradle` | Last line: `apply from: "../fork.gradle"` | Applies the fork's app ID, app name, provider authority and version |
+| `app/build.gradle` | Last line: `apply from: "../fork.gradle"`. Dependency on `:smartplay:service` | Applies the fork's app ID, app name, provider authority and version. Includes SmartPlay in the app |
 | `gradle.properties` | Last line: `systemProp.org.gradle.internal.repository.max.tentatives=8` | Maven Central sometimes refuses CI downloads with 429. Gradle then retries for about 2 minutes instead of 3 seconds. The setting is internal to Gradle, so check that it still exists after a Gradle upgrade |
 | `settings.gradle` | Includes `:smartplay:service-interface` and `:smartplay:service` | SmartPlay lives in its own modules |
 | `settings.gradle` | Google's copy of Maven Central before `mavenCentral()` in both `repositories` blocks, only when the `CI` environment variable is set | Maven Central often refuses CI downloads with 429. Anything missing from the copy still comes from Maven Central. Local builds are unchanged |
@@ -16,7 +16,7 @@ Every upstream AntennaPod file this fork modifies. Use it as the checklist when 
 | `ui/preferences/src/main/res/xml/preferences_about.xml` and `.../screen/about/AboutFragment.java` | `about_fork` and `about_upstream` entries | GPLv3 notice that this is a modified version, with links to both sources |
 | `ui/preferences/.../screen/bugreport/BugReportFragment.java` and `res/layout/bug_report_fragment.xml` | GitHub button opens this repo's issues; forum button hidden | Bug reports reach this repo, not AntennaPod |
 | `ui/preferences/.../screen/bugreport/BugReportViewModel.java` | Copied reports say "Earmark version" | Reports identify the fork |
-| `ui/i18n/src/main/res/values/strings.xml` | `fork_source_url`, `about_fork_*` and `about_upstream_*` added; `report_bug_message` and `antennapod_version` reworded | Text for the screens above |
+| `ui/i18n/src/main/res/values/strings.xml` | `fork_source_url`, `about_fork_*` and `about_upstream_*` added; `report_bug_message` and `antennapod_version` reworded; `smartplay_*` added | Text for the screens above and for SmartPlay |
 | `app/src/androidTest/.../ui/AboutFragmentTest.java` | Tests for the fork notice and Report bug; checks scroll to the entry first | Covers the screens above |
 | `.github/ISSUE_TEMPLATE/*.yml` | Links and app name refer to Earmark | Bug reports reach this repo, not AntennaPod |
 

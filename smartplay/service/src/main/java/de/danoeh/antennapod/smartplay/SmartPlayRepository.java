@@ -9,9 +9,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class SmartPlayRepository {
     private static final String WHERE_ID = "id = ?";
@@ -104,6 +106,29 @@ public class SmartPlayRepository {
             List<SmartPlayRule> rules = getRules(listId);
             rules.add(to, rules.remove(from));
             writePositions(db, rules);
+        });
+    }
+
+    @NonNull
+    public Set<Long> getQueuedBySmartPlay() {
+        Set<Long> itemIds = new HashSet<>();
+        try (Cursor cursor = database.getReadableDatabase().query(SmartPlayDatabase.TABLE_QUEUED,
+                new String[]{"item_id"}, null, null, null, null, null)) {
+            while (cursor.moveToNext()) {
+                itemIds.add(cursor.getLong(0));
+            }
+        }
+        return itemIds;
+    }
+
+    public void setQueuedBySmartPlay(@NonNull Set<Long> itemIds) {
+        runInTransaction(db -> {
+            db.delete(SmartPlayDatabase.TABLE_QUEUED, null, null);
+            for (long itemId : itemIds) {
+                ContentValues values = new ContentValues();
+                values.put("item_id", itemId);
+                db.insertOrThrow(SmartPlayDatabase.TABLE_QUEUED, null, values);
+            }
         });
     }
 

@@ -406,6 +406,7 @@
     </plurals>
     <string name="sort">Sort</string>
     <string name="keep_sorted">Keep sorted</string>
+    <string name="smartplay_keep_sorted_off">Keep sorted turned off so SmartPlay order sticks</string>
     <string name="date">Date</string>
     <string name="duration">Duration</string>
     <string name="episode">Episode</string>

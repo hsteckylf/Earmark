@@ -13,11 +13,13 @@ dependencies {
     implementation project(':model')
     implementation project(':storage:database')
     implementation project(':storage:preferences')
+    implementation project(':ui:i18n')
 
     annotationProcessor libs.androidx.annotation
+    implementation libs.androidx.core
+    implementation libs.eventbus
 
     testImplementation project(':net:sync:service-interface')
-    testImplementation libs.eventbus
     testImplementation libs.junit
     testImplementation libs.robolectric
 }
