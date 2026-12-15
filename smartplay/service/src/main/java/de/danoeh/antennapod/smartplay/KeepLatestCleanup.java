@@ -25,7 +25,7 @@ class KeepLatestCleanup {
     private KeepLatestCleanup() {
     }
 
-    static void run(@NonNull Context context, @NonNull SmartPlayRepository repository)
+    static void run(@NonNull Context context, @NonNull SmartPlayRepository repository, @NonNull EpisodeHistory history)
             throws ExecutionException, InterruptedException {
         Map<String, Integer> keepLatest = repository.getKeepLatest();
         if (keepLatest.isEmpty()) {
@@ -36,7 +36,9 @@ class KeepLatestCleanup {
                 SortOrder.DATE_NEW_OLD);
         for (Map.Entry<String, Integer> entry : keepLatest.entrySet()) {
             for (FeedItem item : select(downloaded, entry.getKey(), entry.getValue())) {
-                delete(context, item);
+                if (!isReplayed(history, item)) {
+                    delete(context, item);
+                }
             }
         }
     }
@@ -62,6 +64,21 @@ class KeepLatestCleanup {
             }
         }
         return result;
+    }
+
+    static boolean isReplayed(@NonNull EpisodeHistory history, @NonNull FeedItem item) {
+        String key = EpisodeActivityLogImpl.episodeKey(item);
+        if (item.isPlayed() || key == null) {
+            return false;
+        }
+        for (EpisodeEvent event : history.getForEpisode(item.getFeed().getDownloadUrl(), key)) {
+            if (EpisodeEvent.MARKED_PLAYED.equals(event.event)) {
+                return false;
+            } else if (EpisodeEvent.MARKED_UNPLAYED.equals(event.event)) {
+                return EpisodeEvent.REASON_MANUAL.equals(event.reason);
+            }
+        }
+        return false;
     }
 
     private static void delete(Context context, FeedItem item) throws ExecutionException, InterruptedException {

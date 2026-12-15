@@ -52,6 +52,9 @@ public class SmartPlayMenuHandler {
         } else if (itemId == R.id.smartplay_play) {
             play(activity);
             return true;
+        } else if (itemId == R.id.episode_history) {
+            activity.loadChildFragment(new EpisodeHistoryFragment());
+            return true;
         }
         return false;
     }

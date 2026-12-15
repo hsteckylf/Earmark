@@ -18,6 +18,7 @@ android {
 dependencies {
     implementation project(':event')
     implementation project(':model')
+    implementation project(':smartplay:service-interface')
     implementation project(':net:common')
     implementation project(':net:sync:service-interface')
     implementation project(':playback:base')

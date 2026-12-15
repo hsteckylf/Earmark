@@ -25,6 +25,7 @@ import de.danoeh.antennapod.event.FeedItemEvent;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.ui.episodeslist.FeedItemMenuHandler;
+import de.danoeh.antennapod.ui.screen.smartplay.EpisodeHistoryDialog;
 import io.reactivex.rxjava3.core.Observable;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -170,7 +171,8 @@ public class ItemPagerFragment extends Fragment implements MaterialToolbar.OnMen
         } else if (item == null) {
             return true;
         }
-        return FeedItemMenuHandler.onMenuItemClicked(this, menuItem.getItemId(), item);
+        return EpisodeHistoryDialog.onMenuItemClick(this, menuItem.getItemId(), item)
+                || FeedItemMenuHandler.onMenuItemClicked(this, menuItem.getItemId(), item);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
