@@ -19,6 +19,7 @@ import de.danoeh.antennapod.actionbutton.StreamActionButton;
 import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.event.MessageEvent;
 import de.danoeh.antennapod.model.feed.FeedItem;
+import de.danoeh.antennapod.smartplay.DeviceSpeedImpl;
 import de.danoeh.antennapod.smartplay.SmartPlayGenerator;
 import de.danoeh.antennapod.smartplay.SmartPlayList;
 import de.danoeh.antennapod.smartplay.SmartPlayRepository;
@@ -39,6 +40,11 @@ public class SmartPlayMenuHandler {
     public static void handleIntent(@NonNull MainActivity activity, @NonNull Intent intent) {
         if (intent.getBooleanExtra(EXTRA_PLAY, false)) {
             play(activity);
+        }
+        String deviceKey = intent.getStringExtra(DeviceSpeedImpl.EXTRA_DEVICE_KEY);
+        if (deviceKey != null) {
+            intent.removeExtra(DeviceSpeedImpl.EXTRA_DEVICE_KEY);
+            DeviceSpeedDialogs.showDevice(activity, deviceKey);
         }
     }
 

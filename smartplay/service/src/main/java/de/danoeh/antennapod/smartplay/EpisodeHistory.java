@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 public class EpisodeHistory {
     public static final long RETENTION_MS = TimeUnit.DAYS.toMillis(90);
     private static final String[] COLUMNS = {"at", "event", "feed_url", "episode_key", "feed_title",
-        "episode_title", "reason", "audio_route", "volume_pct", "listened_ms"};
+        "episode_title", "reason", "audio_route", "volume_pct", "listened_ms", "device_name", "speed"};
 
     private final SmartPlayDatabase database;
 
@@ -38,6 +38,8 @@ public class EpisodeHistory {
         values.put("audio_route", event.audioRoute);
         values.put("volume_pct", event.volumePercent);
         values.put("listened_ms", event.listenedMs);
+        values.put("device_name", event.deviceName);
+        values.put("speed", event.speed);
         database.getWritableDatabase().insert(SmartPlayDatabase.TABLE_EPISODE_EVENT, null, values);
     }
 
@@ -76,7 +78,8 @@ public class EpisodeHistory {
                 events.add(new EpisodeEvent(cursor.getLong(0), cursor.getString(1), cursor.getString(2),
                         cursor.getString(3), cursor.getString(4), cursor.getString(5), cursor.getString(6),
                         cursor.getString(7), cursor.isNull(8) ? AudioRoute.UNKNOWN_VOLUME : cursor.getInt(8),
-                        cursor.isNull(9) ? 0 : cursor.getLong(9)));
+                        cursor.isNull(9) ? 0 : cursor.getLong(9), cursor.getString(10),
+                        cursor.isNull(11) ? 0 : cursor.getFloat(11)));
             }
         }
         return events;

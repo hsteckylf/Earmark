@@ -7,6 +7,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -48,11 +49,21 @@ public class SmartPlayJson {
                     .put("keepLatest", entry.getValue()));
         }
 
+        JSONArray audioDevices = new JSONArray();
+        for (AudioDeviceProfiles.Profile profile : new AudioDeviceProfiles(repository.getDatabase()).getAll()) {
+            audioDevices.put(new JSONObject()
+                    .put("deviceKey", profile.key)
+                    .put("name", profile.displayName)
+                    .put("category", profile.category)
+                    .put("speedPercent", profile.speedPercent == null ? JSONObject.NULL : profile.speedPercent));
+        }
+
         return new JSONObject()
                 .put("version", VERSION)
                 .put("lists", lists)
                 .put("feedSpeeds", feedSpeeds)
                 .put("feedKeepLatest", feedKeepLatest)
+                .put("audioDevices", audioDevices)
                 .toString(2);
     }
 
@@ -101,7 +112,20 @@ public class SmartPlayJson {
         }
         feedUrls.addAll(keepLatest.keySet());
 
+        List<AudioDeviceProfiles.Profile> devices = new ArrayList<>();
+        JSONArray devicesJson = optArray(root, "audioDevices");
+        for (int i = 0; i < devicesJson.length(); i++) {
+            devices.add(toDevice(devicesJson.getJSONObject(i)));
+        }
+
         repository.importAll(lists, keepLatest);
+        AudioDeviceProfiles profiles = new AudioDeviceProfiles(repository.getDatabase());
+        for (AudioDeviceProfiles.Profile device : devices) {
+            AudioDeviceProfiles.Profile existing = profiles.get(device.key);
+            profiles.put(new AudioDeviceProfiles.Profile(device.key, device.displayName, device.category,
+                    device.speedPercent, existing == null ? 0 : existing.lastSeen));
+        }
+        DeviceSpeedImpl.reload();
         Map<String, Feed> feeds = getSubscribedFeeds();
         for (Map.Entry<String, Float> entry : speeds.entrySet()) {
             Feed feed = feeds.get(entry.getKey());
@@ -112,6 +136,20 @@ public class SmartPlayJson {
         }
         feedUrls.removeAll(feeds.keySet());
         return feedUrls;
+    }
+
+    private static AudioDeviceProfiles.Profile toDevice(JSONObject json) throws JSONException {
+        String category = json.getString("category");
+        if (!Arrays.asList(DeviceSpeedSettings.CATEGORIES).contains(category)) {
+            throw new JSONException("Invalid category: " + category);
+        }
+        Integer percent = json.isNull("speedPercent") ? null : json.getInt("speedPercent");
+        if (percent != null
+                && (percent < DeviceSpeedSettings.MIN_PERCENT || percent > DeviceSpeedSettings.MAX_PERCENT)) {
+            throw new JSONException("Invalid speedPercent: " + percent);
+        }
+        return new AudioDeviceProfiles.Profile(json.getString("deviceKey"), json.getString("name"), category,
+                percent, 0);
     }
 
     private static Map<String, Feed> getSubscribedFeeds() {

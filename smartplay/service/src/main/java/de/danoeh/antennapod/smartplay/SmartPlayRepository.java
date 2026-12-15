@@ -29,6 +29,11 @@ public class SmartPlayRepository {
     }
 
     @NonNull
+    SmartPlayDatabase getDatabase() {
+        return database;
+    }
+
+    @NonNull
     public List<SmartPlayList> getLists() {
         return queryLists(null, null);
     }

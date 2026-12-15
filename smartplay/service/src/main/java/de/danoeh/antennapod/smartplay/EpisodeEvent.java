@@ -36,10 +36,21 @@ public class EpisodeEvent {
     public final String audioRoute;
     public final int volumePercent;
     public final long listenedMs;
+    @Nullable
+    public final String deviceName;
+    public final float speed;
 
     public EpisodeEvent(long at, @NonNull String event, @NonNull String feedUrl, @NonNull String episodeKey,
                         @Nullable String feedTitle, @Nullable String episodeTitle, @Nullable String reason,
                         @Nullable String audioRoute, int volumePercent, long listenedMs) {
+        this(at, event, feedUrl, episodeKey, feedTitle, episodeTitle, reason, audioRoute, volumePercent, listenedMs,
+                null, 0);
+    }
+
+    public EpisodeEvent(long at, @NonNull String event, @NonNull String feedUrl, @NonNull String episodeKey,
+                        @Nullable String feedTitle, @Nullable String episodeTitle, @Nullable String reason,
+                        @Nullable String audioRoute, int volumePercent, long listenedMs, @Nullable String deviceName,
+                        float speed) {
         this.at = at;
         this.event = event;
         this.feedUrl = feedUrl;
@@ -50,6 +61,8 @@ public class EpisodeEvent {
         this.audioRoute = audioRoute;
         this.volumePercent = volumePercent;
         this.listenedMs = listenedMs;
+        this.deviceName = deviceName;
+        this.speed = speed;
     }
 
     public boolean isPlayback() {

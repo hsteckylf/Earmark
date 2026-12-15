@@ -13,6 +13,7 @@ import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.ui.preferences.screen.AnimatedPreferenceFragment;
 import de.danoeh.antennapod.ui.screen.feed.preferences.SkipPreferenceDialog;
 import de.danoeh.antennapod.ui.screen.playback.VariableSpeedDialog;
+import de.danoeh.antennapod.ui.screen.smartplay.DeviceSpeedPreferences;
 import de.danoeh.antennapod.ui.screen.smartplay.SilentGuardPreferences;
 
 import java.util.Map;
@@ -29,6 +30,7 @@ public class PlaybackPreferencesFragment extends AnimatedPreferenceFragment {
         setupPlaybackScreen();
         buildSmartMarkAsPlayedPreference();
         SilentGuardPreferences.addTo(getPreferenceScreen());
+        DeviceSpeedPreferences.addTo(this);
     }
 
     @Override

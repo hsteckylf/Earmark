@@ -5,7 +5,10 @@ import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.format.DateUtils;
+import android.text.style.RelativeSizeSpan;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -57,6 +60,8 @@ import de.danoeh.antennapod.playback.cast.CastEnabledActivity;
 import de.danoeh.antennapod.playback.service.PlaybackController;
 import de.danoeh.antennapod.playback.service.PlaybackService;
 import de.danoeh.antennapod.playback.service.PlaybackServiceStarter;
+import de.danoeh.antennapod.smartplay.DeviceSpeedImpl;
+import de.danoeh.antennapod.smartplay.DeviceSpeedSettings;
 import de.danoeh.antennapod.smartplay.EpisodeNumbers;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.DBWriter;
@@ -479,8 +484,19 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void updatePlaybackSpeedButton(SpeedChangedEvent event) {
-        binding.butSpeed.setText(getString(R.string.compact_player_speed,
-                new DecimalFormat("0.0#").format(event.getNewSpeed())));
+        DeviceSpeedImpl.Status status = DeviceSpeedImpl.status(event.getNewSpeed());
+        String speed = getString(R.string.compact_player_speed,
+                new DecimalFormat("0.0#").format(status == null ? event.getNewSpeed() : status.speed));
+        if (status == null) {
+            binding.butSpeed.setText(speed);
+            return;
+        }
+        SpannableStringBuilder text = new SpannableStringBuilder(speed).append('\n');
+        int start = text.length();
+        text.append(getString(R.string.compact_player_speed_device,
+                DeviceSpeedSettings.categoryShortLabel(requireContext(), status.category), status.percent));
+        text.setSpan(new RelativeSizeSpan(0.5f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        binding.butSpeed.setText(text);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

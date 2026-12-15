@@ -8,6 +8,7 @@ import android.text.format.DateUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -30,9 +31,12 @@ class EpisodeHistoryText {
                 : DateFormat.getTimeFormat(context).format(new Date(event.at)));
         parts.add(event(context, event.event));
         if (event.isPlayback() && event.audioRoute != null) {
-            String route = route(context, event.audioRoute);
+            String route = event.deviceName != null ? event.deviceName : route(context, event.audioRoute);
             parts.add(event.volumePercent >= 0
                     ? context.getString(R.string.episode_route_volume, route, event.volumePercent) : route);
+        }
+        if (event.isPlayback() && event.speed > 0) {
+            parts.add(context.getString(R.string.episode_speed, new DecimalFormat("0.0#").format(event.speed)));
         }
         if (event.listenedMs > 0) {
             parts.add(Converter.getDurationStringLocalized(context, event.listenedMs));

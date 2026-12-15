@@ -57,6 +57,7 @@ import de.danoeh.antennapod.playback.service.internal.ClockSleepTimer;
 import de.danoeh.antennapod.playback.service.internal.EpisodeSleepTimer;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.DBWriter;
+import de.danoeh.antennapod.smartplay.serviceinterface.DeviceSpeed;
 import de.danoeh.antennapod.smartplay.serviceinterface.EpisodeActivityLog;
 import de.danoeh.antennapod.smartplay.serviceinterface.PlaybackGuard;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
@@ -170,7 +171,7 @@ public class Media3PlaybackService extends MediaLibraryService {
 
             @Override
             public void setPlaybackSpeed(float speed) {
-                super.setPlaybackSpeed(speed);
+                super.setPlaybackSpeed(DeviceSpeed.getInstance().onSpeedSet(speed, super::setPlaybackSpeed));
                 PlaybackPreferences.setCurrentlyPlayingTemporaryPlaybackSpeed(speed);
                 EventBus.getDefault().post(new SpeedChangedEvent(speed));
             }
