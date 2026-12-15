@@ -20,7 +20,9 @@ public class SmartPlayWorker extends Worker {
     @Override
     public Result doWork() {
         try {
-            regenerate(getApplicationContext(), new SmartPlayRepository(getApplicationContext()));
+            SmartPlayRepository repository = new SmartPlayRepository(getApplicationContext());
+            KeepLatestCleanup.run(getApplicationContext(), repository);
+            regenerate(getApplicationContext(), repository);
             return Result.success();
         } catch (ExecutionException | InterruptedException e) {
             Log.e(TAG, Log.getStackTraceString(e));

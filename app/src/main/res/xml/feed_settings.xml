@@ -71,6 +71,12 @@
             android:title="@string/pref_auto_delete_playback_title" />
 
         <de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference
+            android:icon="@drawable/ic_playlist_remove"
+            android:key="keepLatest"
+            android:persistent="false"
+            android:title="@string/keep_latest_title" />
+
+        <de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference
             android:entries="@array/feedNewEpisodesActionItems"
             android:entryValues="@array/feedNewEpisodesActionValues"
             android:icon="@drawable/ic_feed"

@@ -17,15 +17,15 @@ public class SmartPlayTriggerImpl extends SmartPlayTrigger {
 
     @Override
     public void onFeedsRefreshed(Context context) {
-        scheduleRegeneration(context);
+        schedule(context);
     }
 
     @Override
     public void onEpisodeDownloaded(Context context, FeedItem item) {
-        scheduleRegeneration(context);
+        schedule(context);
     }
 
-    private static void scheduleRegeneration(Context context) {
+    public static void schedule(Context context) {
         WorkManager.getInstance(context).enqueueUniqueWork(WORK_ID, ExistingWorkPolicy.REPLACE,
                 new OneTimeWorkRequest.Builder(SmartPlayWorker.class)
                         .setInitialDelay(DEBOUNCE_SECONDS, TimeUnit.SECONDS)

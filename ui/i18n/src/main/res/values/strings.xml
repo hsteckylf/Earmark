@@ -409,6 +409,12 @@
     <string name="smartplay_keep_sorted_off">Keep sorted turned off so SmartPlay order sticks</string>
     <string name="smartplay_enqueue_downloaded_off">Enqueue downloaded turned off so SmartPlay decides what is queued</string>
     <string name="smartplay_both_off">Keep sorted and Enqueue downloaded turned off so SmartPlay decides the queue</string>
+    <string name="keep_latest_title">Keep only latest</string>
+    <string name="keep_latest_off">Off</string>
+    <plurals name="keep_latest_summary">
+        <item quantity="one">Keeps the newest download. Older ones are deleted and marked as played, except favorites.</item>
+        <item quantity="other">Keeps the %d newest downloads. Older ones are deleted and marked as played, except favorites.</item>
+    </plurals>
     <string name="smartplay_label">SmartPlay</string>
     <string name="smartplay_play">Play SmartPlay</string>
     <string name="smartplay_generate">Generate SmartPlay</string>

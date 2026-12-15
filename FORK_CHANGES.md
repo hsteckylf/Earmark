@@ -12,10 +12,11 @@ Every upstream AntennaPod file this fork modifies. Use it as the checklist when 
 | `app/.../ui/screen/queue/QueueFragment.java` and `res/menu/queue.xml` | Play SmartPlay, Generate SmartPlay and Edit SmartPlay menu items; the end of `onMenuItemClick` calls `SmartPlayMenuHandler` | Opens SmartPlay from the queue |
 | `app/.../activity/MainActivity.java` | `SmartPlayListFragment` case in `createFragmentInstance`; `SmartPlayMenuHandler.handleIntent` call near the end of `handleNavIntent` | Registers the SmartPlay screen and handles the launcher shortcut |
 | `app/src/main/res/xml/shortcuts.xml` | Play SmartPlay shortcut, first in the list | Launchers usually show only the first four shortcuts |
+| `app/.../ui/screen/feed/preferences/FeedSettingsPreferenceFragment.java` and `res/xml/feed_settings.xml` | Keep only latest setting; `KeepLatestPreference.setup` call in `onCreatePreferences` | Lets each podcast keep only its newest downloads |
 | `app/.../ClientConfigurator.java` | `SmartPlayTrigger.setInstance(new SmartPlayTriggerImpl())` | Connects the two hooks below to SmartPlay. Without it they do nothing |
 | `net/download/service/build.gradle` | Dependency on `:smartplay:service-interface` | Lets the two hooks below call SmartPlay |
-| `net/download/service/.../feed/FeedUpdateWorker.java` | `SmartPlayTrigger.onFeedsRefreshed` call after the auto-download in `doWork` | Regenerates the queue after a refresh |
-| `net/download/service/.../episode/EpisodeDownloadWorker.java` | `SmartPlayTrigger.onEpisodeDownloaded` call after a successful download in `performDownload` | Regenerates the queue after a download |
+| `net/download/service/.../feed/FeedUpdateWorker.java` | `SmartPlayTrigger.onFeedsRefreshed` call after the auto-download in `doWork` | Cleans up old downloads and regenerates the queue after a refresh |
+| `net/download/service/.../episode/EpisodeDownloadWorker.java` | `SmartPlayTrigger.onEpisodeDownloaded` call after a successful download in `performDownload` | Cleans up old downloads and regenerates the queue after a download |
 | `README.md` | Fork notice at the top | Identifies this repo as a fork of AntennaPod (GPLv3) |
 | `CLAUDE.md` | "Fork rules" section below `@AGENTS.md` | Fork-specific instructions for Claude Code |
 | `app/.../ui/screen/preferences/MainPreferencesFragment.java` | App ID check uses Earmark's hashes and wording; Contribute opens `fork_source_url`; User forum has no click listener | Earmark passes the check, and anyone who forks Earmark gets the same reminder |
@@ -23,7 +24,7 @@ Every upstream AntennaPod file this fork modifies. Use it as the checklist when 
 | `ui/preferences/src/main/res/xml/preferences_about.xml` and `.../screen/about/AboutFragment.java` | `about_fork` and `about_upstream` entries | GPLv3 notice that this is a modified version, with links to both sources |
 | `ui/preferences/.../screen/bugreport/BugReportFragment.java` and `res/layout/bug_report_fragment.xml` | GitHub button opens this repo's issues; forum button hidden | Bug reports reach this repo, not AntennaPod |
 | `ui/preferences/.../screen/bugreport/BugReportViewModel.java` | Copied reports say "Earmark version" | Reports identify the fork |
-| `ui/i18n/src/main/res/values/strings.xml` | `fork_source_url`, `about_fork_*` and `about_upstream_*` added; `report_bug_message` and `antennapod_version` reworded; `smartplay_*` added | Text for the screens above and for SmartPlay |
+| `ui/i18n/src/main/res/values/strings.xml` | `fork_source_url`, `about_fork_*` and `about_upstream_*` added; `report_bug_message` and `antennapod_version` reworded; `smartplay_*` and `keep_latest_*` added | Text for the screens above and for SmartPlay |
 | `app/src/androidTest/.../ui/AboutFragmentTest.java` | Tests for the fork notice and Report bug; checks scroll to the entry first | Covers the screens above |
 | `.github/ISSUE_TEMPLATE/*.yml` | Links and app name refer to Earmark | Bug reports reach this repo, not AntennaPod |
 
