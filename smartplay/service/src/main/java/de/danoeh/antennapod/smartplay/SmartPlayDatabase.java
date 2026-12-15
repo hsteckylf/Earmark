@@ -8,7 +8,7 @@ import androidx.annotation.NonNull;
 
 public class SmartPlayDatabase extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "SmartPlay.db";
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
 
     static final String TABLE_LIST = "smartplay_list";
     static final String TABLE_RULE = "smartplay_rule";
@@ -16,6 +16,7 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
     static final String TABLE_KEEP_LATEST = "feed_keep_latest";
     static final String TABLE_EPISODE_EVENT = "episode_event";
     static final String TABLE_EPISODE_META = "episode_meta";
+    static final String TABLE_AUDIO_DEVICE_PROFILE = "audio_device_profile";
 
     private static final String CREATE_TABLE_LIST = "CREATE TABLE " + TABLE_LIST + " ("
             + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -51,7 +52,9 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
             + "reason TEXT,"
             + "audio_route TEXT,"
             + "volume_pct INTEGER,"
-            + "listened_ms INTEGER)";
+            + "listened_ms INTEGER,"
+            + "device_name TEXT,"
+            + "speed REAL)";
     private static final String CREATE_INDEX_EPISODE_EVENT_AT =
             "CREATE INDEX episode_event_at ON " + TABLE_EPISODE_EVENT + "(at)";
     private static final String CREATE_INDEX_EPISODE_EVENT_EPISODE =
@@ -65,6 +68,13 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
             + "episode_number INTEGER,"
             + "season INTEGER,"
             + "PRIMARY KEY (feed_url, episode_key))";
+
+    private static final String CREATE_TABLE_AUDIO_DEVICE_PROFILE = "CREATE TABLE " + TABLE_AUDIO_DEVICE_PROFILE + " ("
+            + "device_key TEXT PRIMARY KEY,"
+            + "display_name TEXT NOT NULL,"
+            + "category TEXT NOT NULL,"
+            + "speed_pct INTEGER,"
+            + "last_seen INTEGER NOT NULL)";
 
     SmartPlayDatabase(@NonNull Context context) {
         super(context.getApplicationContext(), DATABASE_NAME, null, VERSION);
@@ -93,12 +103,18 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
         db.execSQL(CREATE_INDEX_EPISODE_EVENT_AT);
         db.execSQL(CREATE_INDEX_EPISODE_EVENT_EPISODE);
         db.execSQL(CREATE_TABLE_EPISODE_META);
+        db.execSQL(CREATE_TABLE_AUDIO_DEVICE_PROFILE);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
             db.execSQL(CREATE_TABLE_EPISODE_META);
+        }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE " + TABLE_EPISODE_EVENT + " ADD COLUMN device_name TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_EPISODE_EVENT + " ADD COLUMN speed REAL");
+            db.execSQL(CREATE_TABLE_AUDIO_DEVICE_PROFILE);
         }
     }
 }

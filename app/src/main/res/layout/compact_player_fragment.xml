@@ -328,9 +328,10 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/butSpeed"
                     android:layout_width="wrap_content"
-                    android:layout_height="56dp"
+                    android:layout_height="wrap_content"
                     android:contentDescription="@string/playback_speed"
                     android:minWidth="96dp"
+                    android:minHeight="56dp"
                     android:textAppearance="?attr/textAppearanceTitleLarge"
                     style="@style/Widget.Material3.Button.TonalButton"
                     app:icon="@drawable/ic_playback_speed"

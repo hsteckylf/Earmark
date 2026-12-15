@@ -37,7 +37,11 @@ public class SmartPlayJsonTest {
             + "{\"sourceType\": \"TAG\", \"sourceValue\": \"Tech\", \"count\": 2, \"pickOrder\": \"OLDEST\"},"
             + "{\"sourceType\": \"ALL\", \"sourceValue\": null, \"count\": 0, \"pickOrder\": \"RANDOM\"}]}],"
             + "\"feedSpeeds\": [{\"feedUrl\": \"" + NEWS + "\", \"speed\": 1.2}],"
-            + "\"feedKeepLatest\": [{\"feedUrl\": \"" + NEWS + "\", \"keepLatest\": 3}]}";
+            + "\"feedKeepLatest\": [{\"feedUrl\": \"" + NEWS + "\", \"keepLatest\": 3}],"
+            + "\"audioDevices\": [{\"deviceKey\": \"bt:JBL Flip 6|AB:CD\", \"name\": \"JBL Flip 6\","
+            + "\"category\": \"BLUETOOTH_SPEAKER\", \"speedPercent\": 70},"
+            + "{\"deviceKey\": \"speaker\", \"name\": \"Phone speaker\", \"category\": \"SPEAKER\","
+            + "\"speedPercent\": null}]}";
 
     private SmartPlayDatabase database;
     private SmartPlayRepository repository;

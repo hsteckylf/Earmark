@@ -92,10 +92,13 @@ public class EpisodeActivityLogImpl extends EpisodeActivityLog {
                 return;
             }
             AudioRoute route = AudioRoute.current(context);
+            String device = AudioOutput.current(context).name;
+            float speed = DeviceSpeedImpl.currentSpeed();
             submit(() -> {
                 FeedMedia media = DBReader.getFeedMedia(Long.parseLong(mediaId));
                 if (media != null && started.add(media.getId())) {
-                    write(media.getItem(), EpisodeEvent.STARTED, null, route.route, route.volumePercent, 0);
+                    write(System.currentTimeMillis(), media.getItem(), EpisodeEvent.STARTED, null, route.route,
+                            route.volumePercent, 0, device, speed);
                 }
             });
         } catch (RuntimeException e) {
@@ -111,9 +114,11 @@ public class EpisodeActivityLogImpl extends EpisodeActivityLog {
             }
             started.remove(media.getId());
             AudioRoute route = AudioRoute.current(context);
+            String device = AudioOutput.current(context).name;
+            float speed = DeviceSpeedImpl.currentSpeed();
             long listened = media.getPlayedDuration();
-            submit(() -> write(DBReader.getFeedItem(media.getItemId()), EpisodeEvent.COMPLETED, null,
-                    route.route, route.volumePercent, listened));
+            submit(() -> write(System.currentTimeMillis(), DBReader.getFeedItem(media.getItemId()),
+                    EpisodeEvent.COMPLETED, null, route.route, route.volumePercent, listened, device, speed));
         } catch (RuntimeException e) {
             Log.e(TAG, Log.getStackTraceString(e));
         }
@@ -131,23 +136,18 @@ public class EpisodeActivityLogImpl extends EpisodeActivityLog {
 
     private void log(long itemId, String event, @Nullable String reason, @Nullable String route, int volume) {
         long at = System.currentTimeMillis();
-        submit(() -> write(at, DBReader.getFeedItem(itemId), event, reason, route, volume, 0));
-    }
-
-    private void write(@Nullable FeedItem item, String event, @Nullable String reason, @Nullable String route,
-                       int volume, long listenedMs) {
-        write(System.currentTimeMillis(), item, event, reason, route, volume, listenedMs);
+        submit(() -> write(at, DBReader.getFeedItem(itemId), event, reason, route, volume, 0, null, 0));
     }
 
     private void write(long at, @Nullable FeedItem item, String event, @Nullable String reason,
-                       @Nullable String route, int volume, long listenedMs) {
+                       @Nullable String route, int volume, long listenedMs, @Nullable String device, float speed) {
         String key = episodeKey(item);
         if (key == null) {
             return;
         }
         Feed feed = item.getFeed();
         history.add(new EpisodeEvent(at, event, feed.getDownloadUrl(), key, feed.getTitle(), item.getTitle(),
-                reason, route, volume, listenedMs));
+                reason, route, volume, listenedMs, device, speed));
     }
 
     @Nullable

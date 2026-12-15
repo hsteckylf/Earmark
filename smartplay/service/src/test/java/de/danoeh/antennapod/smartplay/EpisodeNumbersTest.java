@@ -83,6 +83,7 @@ public class EpisodeNumbersTest {
     @Test
     public void testUpgradeAddsEpisodeMeta() {
         SQLiteDatabase db = SQLiteDatabase.create(null);
+        db.execSQL("CREATE TABLE episode_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL)");
         database.onUpgrade(db, 1, 2);
         db.execSQL("INSERT INTO episode_meta (feed_url, episode_key, episode_number) VALUES ('a', 'b', 1)");
         db.close();
