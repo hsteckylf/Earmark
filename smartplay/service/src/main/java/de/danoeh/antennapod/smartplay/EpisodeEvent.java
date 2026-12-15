@@ -10,6 +10,7 @@ public class EpisodeEvent {
     public static final String MARKED_PLAYED = "MARKED_PLAYED";
     public static final String MARKED_UNPLAYED = "MARKED_UNPLAYED";
     public static final String DELETED = "DELETED";
+    public static final String PAUSED_SILENT = "PAUSED_SILENT";
 
     public static final String REASON_MANUAL = "MANUAL";
     public static final String REASON_KEEP_LATEST = "KEEP_LATEST";

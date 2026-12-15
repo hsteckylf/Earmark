@@ -48,7 +48,7 @@ public class EpisodeHistoryFragment extends AnimatedFragment {
     private static final int[] TYPE_LABELS = {R.string.episode_history_played, R.string.episode_history_downloaded,
         R.string.episode_history_deleted, R.string.episode_history_marked};
     private static final List<List<String>> TYPE_EVENTS = Arrays.asList(
-            Arrays.asList(EpisodeEvent.STARTED, EpisodeEvent.COMPLETED),
+            Arrays.asList(EpisodeEvent.STARTED, EpisodeEvent.COMPLETED, EpisodeEvent.PAUSED_SILENT),
             Collections.singletonList(EpisodeEvent.DOWNLOADED),
             Collections.singletonList(EpisodeEvent.DELETED),
             Arrays.asList(EpisodeEvent.MARKED_PLAYED, EpisodeEvent.MARKED_UNPLAYED));

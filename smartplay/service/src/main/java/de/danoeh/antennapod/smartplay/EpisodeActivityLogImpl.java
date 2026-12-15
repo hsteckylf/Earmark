@@ -19,6 +19,7 @@ import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.smartplay.serviceinterface.EpisodeActivityLog;
+import de.danoeh.antennapod.smartplay.serviceinterface.PlaybackGuard;
 import de.danoeh.antennapod.storage.database.DBReader;
 
 public class EpisodeActivityLogImpl extends EpisodeActivityLog {
@@ -87,6 +88,9 @@ public class EpisodeActivityLogImpl extends EpisodeActivityLog {
     @Override
     public void onPlaybackStarted(String mediaId) {
         try {
+            if (PlaybackGuard.getInstance().isPausing(mediaId)) {
+                return;
+            }
             AudioRoute route = AudioRoute.current(context);
             submit(() -> {
                 FeedMedia media = DBReader.getFeedMedia(Long.parseLong(mediaId));
