@@ -121,6 +121,7 @@ public class SmartPlayJsonTest {
     @Test
     public void testInvalidFileChangesNothing() throws JSONException {
         SmartPlayJson.importAll(repository, JSON);
+        DBWriter.tearDownTests();
         String before = SmartPlayJson.exportAll(repository);
         for (String invalid : Arrays.asList("", "{}", JSON.replace("\"version\": 1", "\"version\": 2"),
                 JSON.replace("LATEST", "NEWEST"), JSON.replace("\"Tech\"", "null"),

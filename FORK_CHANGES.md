@@ -9,6 +9,8 @@ Every upstream AntennaPod file this fork modifies. Use it as the checklist when 
 | `settings.gradle` | Includes `:smartplay:service-interface` and `:smartplay:service` | SmartPlay lives in its own modules |
 | `settings.gradle` | Google's copy of Maven Central before `mavenCentral()` in both `repositories` blocks, only when the `CI` environment variable is set | Maven Central often refuses CI downloads with 429. Anything missing from the copy still comes from Maven Central. Local builds are unchanged |
 | `storage/database/.../DBWriter.java` | New method `setQueue(List<FeedItem>)`, above `resetPagedFeedPage` | Lets SmartPlay replace the whole queue in one write. It updates queue tags and the "new" state like `addQueueItem` |
+| `app/.../ui/screen/queue/QueueFragment.java` and `res/menu/queue.xml` | Generate SmartPlay and Edit SmartPlay menu items; the end of `onMenuItemClick` calls `SmartPlayMenuHandler` | Opens SmartPlay from the queue |
+| `app/.../activity/MainActivity.java` | `SmartPlayListFragment` case in `createFragmentInstance` | Registers the SmartPlay screen |
 | `README.md` | Fork notice at the top | Identifies this repo as a fork of AntennaPod (GPLv3) |
 | `CLAUDE.md` | "Fork rules" section below `@AGENTS.md` | Fork-specific instructions for Claude Code |
 | `app/.../ui/screen/preferences/MainPreferencesFragment.java` | App ID check uses Earmark's hashes and wording; Contribute opens `fork_source_url`; User forum has no click listener | Earmark passes the check, and anyone who forks Earmark gets the same reminder |

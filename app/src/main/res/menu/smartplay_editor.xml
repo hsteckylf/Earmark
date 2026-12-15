@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+      xmlns:custom="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/smartplay_preview_item"
+        android:icon="@drawable/ic_eye"
+        android:title="@string/smartplay_preview"
+        custom:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/smartplay_save_item"
+        android:title="@string/smartplay_save"
+        custom:showAsAction="always" />
+
+    <item
+        android:id="@+id/smartplay_settings_item"
+        android:title="@string/smartplay_list_settings"
+        custom:showAsAction="never" />
+
+    <item
+        android:id="@+id/smartplay_delete_item"
+        android:title="@string/smartplay_delete_list"
+        custom:showAsAction="never" />
+</menu>

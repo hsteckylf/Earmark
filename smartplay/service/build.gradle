@@ -17,6 +17,7 @@ dependencies {
 
     annotationProcessor libs.androidx.annotation
     implementation libs.androidx.core
+    implementation libs.androidx.preference
     implementation libs.eventbus
 
     testImplementation project(':net:sync:service-interface')

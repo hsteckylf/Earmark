@@ -2,6 +2,8 @@ package de.danoeh.antennapod.smartplay;
 
 import android.content.Context;
 
+import androidx.preference.PreferenceManager;
+
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.junit.After;
@@ -29,6 +31,7 @@ import de.danoeh.antennapod.storage.preferences.UserPreferences;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 public class SmartPlayGenerateTest {
@@ -44,6 +47,7 @@ public class SmartPlayGenerateTest {
     public void setUp() {
         context = RuntimeEnvironment.getApplication();
         UserPreferences.init(context);
+        setEnqueueDownloaded(false);
         PlaybackPreferences.init(context);
         PlaybackPreferences.writeNoMediaPlaying();
         PodDBAdapter.init(context);
@@ -120,6 +124,21 @@ public class SmartPlayGenerateTest {
     }
 
     @Test
+    public void testPreviewMatchesGenerateAndChangesNothing() throws Exception {
+        DBWriter.setQueue(Collections.singletonList(episode(other, "manual", 1))).get();
+        episode(news, "monday", 1);
+        List<String> preview = new ArrayList<>();
+        for (SmartPlayEpisode episode : SmartPlayGenerator.preview(repository, list)) {
+            preview.add(episode.item.getTitle());
+        }
+        assertQueue("manual");
+        assertEquals(Collections.emptySet(), repository.getQueuedBySmartPlay());
+        generate();
+        assertQueue(preview.toArray(new String[0]));
+        assertQueue("monday", "manual");
+    }
+
+    @Test
     public void testTurnsOffKeepSorted() throws Exception {
         UserPreferences.setQueueKeepSorted(true);
         generate();
@@ -127,6 +146,35 @@ public class SmartPlayGenerateTest {
         assertEquals(1, messages.size());
         generate();
         assertEquals(1, messages.size());
+    }
+
+    @Test
+    public void testTurnsOffEnqueueDownloaded() throws Exception {
+        setEnqueueDownloaded(true);
+        assertTrue(SmartPlayGenerator.hasConflictingSettings());
+        SmartPlayGenerator.preview(repository, list);
+        assertTrue(UserPreferences.enqueueDownloadedEpisodes());
+        generate();
+        assertFalse(UserPreferences.enqueueDownloadedEpisodes());
+        assertFalse(SmartPlayGenerator.hasConflictingSettings());
+        assertEquals(1, messages.size());
+        generate();
+        assertEquals(1, messages.size());
+    }
+
+    @Test
+    public void testTurnsOffBothSettingsWithOneMessage() throws Exception {
+        UserPreferences.setQueueKeepSorted(true);
+        setEnqueueDownloaded(true);
+        generate();
+        assertFalse(UserPreferences.isQueueKeepSorted());
+        assertFalse(UserPreferences.enqueueDownloadedEpisodes());
+        assertEquals(1, messages.size());
+    }
+
+    private void setEnqueueDownloaded(boolean enabled) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putBoolean("prefEnqueueDownloaded", enabled).apply();
     }
 
     private void generate() throws Exception {
