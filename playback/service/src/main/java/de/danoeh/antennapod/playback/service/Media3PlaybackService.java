@@ -57,6 +57,7 @@ import de.danoeh.antennapod.playback.service.internal.ClockSleepTimer;
 import de.danoeh.antennapod.playback.service.internal.EpisodeSleepTimer;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.database.DBWriter;
+import de.danoeh.antennapod.smartplay.serviceinterface.EpisodeActivityLog;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import de.danoeh.antennapod.storage.preferences.SleepTimerPreferences;
 import de.danoeh.antennapod.storage.preferences.SleepTimerType;
@@ -397,6 +398,7 @@ public class Media3PlaybackService extends MediaLibraryService {
             PlaybackService.isRunning = !Util.shouldShowPlayButton(player);
             if (isPlaying && player.getCurrentMediaItem() != null) {
                 playedMediaId = player.getCurrentMediaItem().mediaId;
+                EpisodeActivityLog.getInstance().onPlaybackStarted(playedMediaId);
                 saveCurrentPosition();
             }
             if (PlaybackService.isRunning) {
@@ -699,6 +701,7 @@ public class Media3PlaybackService extends MediaLibraryService {
                 }
             }
         }
+        EpisodeActivityLog.getInstance().onPlaybackEnded(media, ended || almostEnded);
         if (ended || ((skipped || playingNext) && String.valueOf(media.getId()).equals(playedMediaId))) {
             DBWriter.addItemToPlaybackHistory(media);
         }

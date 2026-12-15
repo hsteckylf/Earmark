@@ -50,6 +50,7 @@ import de.danoeh.antennapod.model.feed.FeedPreferences;
 import de.danoeh.antennapod.model.feed.SortOrder;
 import de.danoeh.antennapod.model.playback.Playable;
 import de.danoeh.antennapod.net.sync.serviceinterface.EpisodeAction;
+import de.danoeh.antennapod.smartplay.serviceinterface.EpisodeActivityLog;
 
 /**
  * Provides methods for writing data to AntennaPod's database.
@@ -102,6 +103,7 @@ public class DBWriter {
      */
     public static Future<?> deleteFeedMediaOfItem(@NonNull final Context context,
                                                   final FeedMedia media) {
+        EpisodeActivityLog.getInstance().onMediaDeleted(media);
         return runOnDbThread(() -> {
             if (media == null) {
                 return;
@@ -687,6 +689,7 @@ public class DBWriter {
      */
     @NonNull
     public static Future<?> markItemsPlayed(int played, boolean resetMediaPosition, List<FeedItem> items) {
+        EpisodeActivityLog.getInstance().onPlayStateChanged(played, items);
         for (FeedItem item : items) {
             if (item.hasMedia() && resetMediaPosition) {
                 item.getMedia().setPosition(0);

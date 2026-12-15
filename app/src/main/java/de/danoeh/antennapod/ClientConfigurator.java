@@ -9,7 +9,9 @@ import de.danoeh.antennapod.net.download.serviceinterface.AutoDownloadManager;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.net.sync.service.SynchronizationQueueImpl;
 import de.danoeh.antennapod.net.sync.serviceinterface.SynchronizationQueue;
+import de.danoeh.antennapod.smartplay.EpisodeActivityLogImpl;
 import de.danoeh.antennapod.smartplay.SmartPlayTriggerImpl;
+import de.danoeh.antennapod.smartplay.serviceinterface.EpisodeActivityLog;
 import de.danoeh.antennapod.smartplay.serviceinterface.SmartPlayTrigger;
 import de.danoeh.antennapod.storage.preferences.SynchronizationSettings;
 import de.danoeh.antennapod.storage.preferences.SynchronizationCredentials;
@@ -53,6 +55,7 @@ public class ClientConfigurator {
         FeedUpdateManager.setInstance(new FeedUpdateManagerImpl());
         AutoDownloadManager.setInstance(new AutoDownloadManagerImpl());
         SmartPlayTrigger.setInstance(new SmartPlayTriggerImpl());
+        EpisodeActivityLog.setInstance(new EpisodeActivityLogImpl(context));
         SynchronizationQueue.setInstance(new SynchronizationQueueImpl(context));
         AntennapodHttpClient.setCacheDirectory(new File(context.getCacheDir(), "okhttp"));
         AntennapodHttpClient.setProxyConfig(UserPreferences.getProxyConfig());

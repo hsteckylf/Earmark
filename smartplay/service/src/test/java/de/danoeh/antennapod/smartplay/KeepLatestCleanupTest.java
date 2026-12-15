@@ -154,7 +154,7 @@ public class KeepLatestCleanupTest {
     }
 
     private void cleanup() throws Exception {
-        KeepLatestCleanup.run(context, repository);
+        KeepLatestCleanup.run(context, repository, new EpisodeHistory(database));
         DBWriter.tearDownTests();
     }
 

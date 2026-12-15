@@ -63,6 +63,11 @@
     </item>
 
     <item
+        android:id="@+id/episode_history_item"
+        custom:showAsAction="collapseActionView"
+        android:title="@string/episode_history_label" />
+
+    <item
         android:id="@+id/open_podcast"
         custom:showAsAction="collapseActionView"
         android:title="@string/open_podcast">

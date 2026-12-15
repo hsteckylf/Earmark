@@ -21,7 +21,7 @@ public class SmartPlayWorker extends Worker {
     public Result doWork() {
         try {
             SmartPlayRepository repository = new SmartPlayRepository(getApplicationContext());
-            KeepLatestCleanup.run(getApplicationContext(), repository);
+            KeepLatestCleanup.run(getApplicationContext(), repository, new EpisodeHistory(getApplicationContext()));
             regenerate(getApplicationContext(), repository);
             return Result.success();
         } catch (ExecutionException | InterruptedException e) {

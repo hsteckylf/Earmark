@@ -37,6 +37,10 @@
         android:title="@string/smartplay_edit" />
 
     <item
+        android:id="@+id/episode_history"
+        android:title="@string/episode_history_label" />
+
+    <item
         android:id="@+id/clear_queue"
         android:title="@string/clear_queue_label"
         custom:showAsAction="collapseActionView"
