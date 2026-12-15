@@ -78,6 +78,7 @@ import de.danoeh.antennapod.ui.screen.playback.audio.AudioPlayerFragment;
 import de.danoeh.antennapod.ui.screen.preferences.PreferenceActivity;
 import de.danoeh.antennapod.ui.screen.queue.QueueFragment;
 import de.danoeh.antennapod.ui.screen.smartplay.SmartPlayListFragment;
+import de.danoeh.antennapod.ui.screen.smartplay.SmartPlayMenuHandler;
 import de.danoeh.antennapod.ui.screen.rating.RatingDialogManager;
 import de.danoeh.antennapod.ui.screen.subscriptions.SubscriptionFragment;
 import de.danoeh.antennapod.ui.statistics.StatisticsFragment;
@@ -757,6 +758,7 @@ public class MainActivity extends CastEnabledActivity implements NavigationToolb
         if (intent.getBooleanExtra(EXTRA_REFRESH_ON_START, false)) {
             FeedUpdateManager.getInstance().runOnceOrAsk(this);
         }
+        SmartPlayMenuHandler.handleIntent(this, intent);
         // to avoid handling the intent twice when the configuration changes
         setIntent(new Intent(MainActivity.this, MainActivity.class));
         updateMainBackCallbackEnabledState();

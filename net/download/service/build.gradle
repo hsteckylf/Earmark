@@ -17,6 +17,7 @@ dependencies {
     implementation project(':net:sync:service-interface')
     implementation project(':parser:media')
     implementation project(':parser:feed')
+    implementation project(':smartplay:service-interface')
     implementation project(':storage:database')
     implementation project(':ui:notifications')
     implementation project(':storage:preferences')

@@ -172,6 +172,52 @@ public class SmartPlayGenerateTest {
         assertEquals(1, messages.size());
     }
 
+    @Test
+    public void testWorkerRegeneratesDefaultList() throws Exception {
+        SmartPlayList weekend = new SmartPlayList("Weekend");
+        weekend.getRules().add(new SmartPlayRule(SourceType.FEED, "other", 1, PickOrder.LATEST));
+        weekend.setDefault(true);
+        repository.insertList(weekend);
+        episode(news, "monday", 1);
+        episode(other, "saturday", 1);
+        regenerate();
+        assertQueue("saturday");
+    }
+
+    @Test
+    public void testWorkerSkipsListWithAutoRegenerateOff() throws Exception {
+        episode(news, "monday", 1);
+        list.setAutoRegenerate(false);
+        repository.updateList(list);
+        regenerate();
+        assertQueue();
+    }
+
+    @Test
+    public void testWorkerSkipsListWithoutRules() throws Exception {
+        FeedItem monday = episode(news, "monday", 1);
+        DBWriter.setQueue(Collections.singletonList(monday)).get();
+        list.getRules().clear();
+        list.setKeepManualItems(false);
+        repository.saveList(list);
+        regenerate();
+        assertQueue("monday");
+    }
+
+    @Test
+    public void testWorkerWithoutLists() throws Exception {
+        FeedItem monday = episode(news, "monday", 1);
+        DBWriter.setQueue(Collections.singletonList(monday)).get();
+        repository.deleteList(list.getId());
+        regenerate();
+        assertQueue("monday");
+    }
+
+    private void regenerate() throws Exception {
+        SmartPlayWorker.regenerate(context, repository);
+        DBWriter.tearDownTests();
+    }
+
     private void setEnqueueDownloaded(boolean enabled) {
         PreferenceManager.getDefaultSharedPreferences(context).edit()
                 .putBoolean("prefEnqueueDownloaded", enabled).apply();

@@ -71,6 +71,7 @@ dependencies {
     implementation project(':playback:base')
     implementation project(':playback:cast')
     implementation project(':smartplay:service')
+    implementation project(':smartplay:service-interface')
     implementation project(':storage:database')
     implementation project(':storage:database-maintenance-service')
     implementation project(':storage:importexport')

@@ -11,6 +11,7 @@ android {
 dependencies {
     implementation project(':event')
     implementation project(':model')
+    implementation project(':smartplay:service-interface')
     implementation project(':storage:database')
     implementation project(':storage:preferences')
     implementation project(':ui:i18n')
@@ -18,6 +19,7 @@ dependencies {
     annotationProcessor libs.androidx.annotation
     implementation libs.androidx.core
     implementation libs.androidx.preference
+    implementation libs.androidx.work.runtime
     implementation libs.eventbus
 
     testImplementation project(':net:sync:service-interface')

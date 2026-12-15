@@ -1,6 +1,7 @@
 package de.danoeh.antennapod.ui.screen.smartplay;
 
 import android.content.Context;
+import android.content.Intent;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -12,20 +13,33 @@ import org.greenrobot.eventbus.EventBus;
 import java.util.List;
 
 import de.danoeh.antennapod.R;
+import de.danoeh.antennapod.actionbutton.PlayActionButton;
+import de.danoeh.antennapod.actionbutton.PlayLocalActionButton;
+import de.danoeh.antennapod.actionbutton.StreamActionButton;
 import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.event.MessageEvent;
+import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.smartplay.SmartPlayGenerator;
 import de.danoeh.antennapod.smartplay.SmartPlayList;
 import de.danoeh.antennapod.smartplay.SmartPlayRepository;
+import de.danoeh.antennapod.storage.database.DBReader;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class SmartPlayMenuHandler {
     private static final String TAG = "SmartPlayMenuHandler";
+    private static final String EXTRA_PLAY = "smartplay_play";
 
     private SmartPlayMenuHandler() {
+    }
+
+    public static void handleIntent(@NonNull MainActivity activity, @NonNull Intent intent) {
+        if (intent.getBooleanExtra(EXTRA_PLAY, false)) {
+            play(activity);
+        }
     }
 
     public static boolean onMenuItemClick(@NonNull MainActivity activity, int itemId) {
@@ -35,8 +49,49 @@ public class SmartPlayMenuHandler {
         } else if (itemId == R.id.smartplay_generate) {
             chooseListAndGenerate(activity);
             return true;
+        } else if (itemId == R.id.smartplay_play) {
+            play(activity);
+            return true;
         }
         return false;
+    }
+
+    private static void play(MainActivity activity) {
+        Context context = activity.getApplicationContext();
+        SmartPlayRepository repository = new SmartPlayRepository(activity);
+        Maybe.fromCallable(
+                () -> {
+                    SmartPlayList list = repository.getDefaultList();
+                    if (list == null) {
+                        return null;
+                    }
+                    SmartPlayGenerator.generate(context, repository, list).get();
+                    return DBReader.getQueue();
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(queue -> {
+                    if (queue.isEmpty()) {
+                        EventBus.getDefault().post(new MessageEvent(
+                                context.getString(R.string.smartplay_preview_empty)));
+                    } else if (!activity.isFinishing()) {
+                        playItem(activity, queue.get(0));
+                    }
+                }, SmartPlayMenuHandler::showError, () -> {
+                    if (!activity.isFinishing() && !activity.getSupportFragmentManager().isStateSaved()) {
+                        activity.loadChildFragment(new SmartPlayListFragment());
+                    }
+                });
+    }
+
+    private static void playItem(MainActivity activity, FeedItem item) {
+        if (item.getFeed().isLocalFeed()) {
+            new PlayLocalActionButton(item).onClick(activity);
+        } else if (item.isDownloaded()) {
+            new PlayActionButton(item).onClick(activity);
+        } else {
+            new StreamActionButton(item).onClick(activity);
+        }
     }
 
     private static void chooseListAndGenerate(MainActivity activity) {

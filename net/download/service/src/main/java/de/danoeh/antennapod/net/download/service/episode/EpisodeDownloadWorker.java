@@ -30,6 +30,7 @@ import de.danoeh.antennapod.model.download.DownloadResult;
 import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.model.download.DownloadRequest;
 import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterface;
+import de.danoeh.antennapod.smartplay.serviceinterface.SmartPlayTrigger;
 import de.danoeh.antennapod.ui.appstartintent.MainActivityStarter;
 import de.danoeh.antennapod.ui.notifications.NotificationUtils;
 import org.apache.commons.io.FileUtils;
@@ -192,6 +193,7 @@ public class EpisodeDownloadWorker extends Worker {
             handler.run();
             DBWriter.addDownloadStatus(handler.getUpdatedStatus());
             DownloadAnnouncer.announceCompleted(getApplicationContext(), request.getTitle());
+            SmartPlayTrigger.getInstance().onEpisodeDownloaded(getApplicationContext(), media.getItem());
             return Result.success();
         }
 

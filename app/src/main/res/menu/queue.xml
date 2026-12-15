@@ -25,6 +25,10 @@
         android:title="@string/sort" />
 
     <item
+        android:id="@+id/smartplay_play"
+        android:title="@string/smartplay_play" />
+
+    <item
         android:id="@+id/smartplay_generate"
         android:title="@string/smartplay_generate" />
 
