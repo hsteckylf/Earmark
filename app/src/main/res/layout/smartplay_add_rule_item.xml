@@ -8,11 +8,11 @@
 
     <Button
         android:id="@+id/addRuleButton"
-        style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="56dp"
         android:text="@string/smartplay_add_rule"
+        style="@style/Widget.Material3.Button.OutlinedButton"
         app:icon="@drawable/ic_add" />
 
 </FrameLayout>
