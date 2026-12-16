@@ -19,6 +19,7 @@ import de.danoeh.antennapod.net.download.serviceinterface.AutoDownloadManager;
 import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterface;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.net.sync.serviceinterface.SynchronizationQueue;
+import de.danoeh.antennapod.smartplay.serviceinterface.FeedUrlListener;
 import de.danoeh.antennapod.ui.appstartintent.MediaButtonStarter;
 import org.greenrobot.eventbus.EventBus;
 
@@ -841,6 +842,7 @@ public class DBWriter {
             adapter.open();
             adapter.setFeedDownloadUrl(original, updated);
             adapter.close();
+            FeedUrlListener.getInstance().onFeedUrlChanged(original, updated);
         });
     }
 

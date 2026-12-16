@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +65,7 @@ public class EpisodeNumbers extends EpisodeMetaCollector {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Map<Feed, Row> current = new IdentityHashMap<>();
     private final List<Resolved> resolved = new ArrayList<>();
+    private final Map<String, String> moved = new HashMap<>();
 
     public EpisodeNumbers(@NonNull Context context) {
         this(SmartPlayDatabase.getInstance(context));
@@ -111,6 +113,17 @@ public class EpisodeNumbers extends EpisodeMetaCollector {
         write();
     }
 
+    public synchronized void onFeedMoved(String original, String updated) {
+        moved.put(original, updated);
+        for (int i = 0; i < resolved.size(); i++) {
+            Resolved row = resolved.get(i);
+            if (original.equals(row.feedUrl)) {
+                resolved.set(i, new Resolved(updated, row.key, row.number, row.season));
+            }
+        }
+        executor.execute(() -> rename(original, updated));
+    }
+
     void drain() throws ExecutionException, InterruptedException {
         executor.submit(() -> { }).get();
     }
@@ -118,7 +131,26 @@ public class EpisodeNumbers extends EpisodeMetaCollector {
     private void finish(Row row) {
         String key = EpisodeActivityLogImpl.episodeKey(row.item);
         if (key != null && row.number != null) {
-            resolved.add(new Resolved(row.item.getFeed().getDownloadUrl(), key, row.number, row.season));
+            String feedUrl = currentUrl(row.item.getFeed().getDownloadUrl());
+            resolved.add(new Resolved(feedUrl, key, row.number, row.season));
+        }
+    }
+
+    private String currentUrl(String url) {
+        for (int i = 0; i < moved.size() && moved.containsKey(url); i++) {
+            url = moved.get(url);
+        }
+        return url;
+    }
+
+    private void rename(String original, String updated) {
+        try {
+            ContentValues values = new ContentValues();
+            values.put("feed_url", updated);
+            database.getWritableDatabase().updateWithOnConflict(SmartPlayDatabase.TABLE_EPISODE_META, values,
+                    "feed_url = ?", new String[]{original}, SQLiteDatabase.CONFLICT_REPLACE);
+        } catch (RuntimeException e) {
+            Log.e(TAG, Log.getStackTraceString(e));
         }
     }
 
