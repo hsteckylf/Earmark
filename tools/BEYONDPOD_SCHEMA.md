@@ -141,7 +141,9 @@ The 10 rules in PLAN.md match rows 0 to 9 exactly. Row 10 (Category: Misc, Lates
 
 ## Notes for the importer (P6b)
 
-- Match feeds by `url`, never by `name`. The importer also writes `beyondpod-feeds.opml` from the same URLs, so every feed it subscribes to matches the JSON exactly.
+- Match feeds by `url`, never by `name`. The importer also writes `beyondpod-feeds.opml` from the same (current) URLs, so every feed it subscribes to matches the JSON exactly.
+- Current addresses (P6e): BeyondPod keeps the address a feed had when you subscribed. Earmark moves a feed on refresh when the server answers with a permanent redirect (301 or 308, or `http` to its `https` twin) or the feed names an `itunes:new-feed-url`, and Import lists matches rules, speeds and Keep only latest values by the address Earmark has now. So the importer follows the same moves for every feed before it writes the JSON and the OPML; `--offline` keeps BeyondPod's addresses. It fetches with a browser user agent, because some publishers block Earmark's before they redirect, then checks that Earmark's user agent can load the result. A feed that is gone, isn't a feed or redirects in a loop keeps its address and is listed under "Feeds that need a correction".
+- Corrections (P6e): `feed-corrections.json`, next to the database or passed with `--corrections`, maps a podcast name, as the OPML shows it, to its new address, or to `null` to leave the podcast out of all three files. Keep it with the backup, outside the repository; a corrected address is then followed like any other.
 - Category rules use the category name directly; tags-to-apply.txt takes each feed's primary category, skipping `Uncategorized`.
 - Keep-latest: `maxTracks` NULL means the global default of 5, which would turn on Keep only latest 5 for 27 feeds. Earmark's options are Off, 1, 2, 3, 5, 7 and 10, so 5 and 7 both map directly.
 - Speed: write `feedPlayer / 100` for feeds above 0. Feeds at -1 or 0 get no speed, so they follow Earmark's global speed (set it to 2.3x), and changing the global speed later changes them too.
