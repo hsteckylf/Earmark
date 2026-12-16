@@ -2,13 +2,17 @@
 """Convert a BeyondPod backup into Earmark's SmartPlay import file and a list of tags to apply."""
 
 import argparse
+import html
 import json
+import re
 import sqlite3
 import sys
+import urllib.error
+import urllib.request
 import xml.etree.ElementTree as ElementTree
 from collections import defaultdict
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 LATEST = 3
 OLDEST = 2
@@ -23,6 +27,23 @@ SKIP_SECONDS = (5, 10, 15, 20, 30, 45, 60)
 MIN_SPEED = 0.5
 MAX_SPEED = 4.0
 EPISODE_LIMIT_UNLIMITED = -1
+FETCH_USER_AGENT = ("Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/131.0 Mobile Safari/537.36")
+APP_USER_AGENT = "AntennaPod/3.13.0"
+PERMANENT_REDIRECTS = (301, 308)
+TEMPORARY_REDIRECTS = (302, 303, 307)
+MAX_MOVES = 10
+MAX_FEED_BYTES = 2000000
+FETCH_TIMEOUT_SECONDS = 30
+NEW_FEED_URL = re.compile(rb"<itunes:new-feed-url>\s*([^<\s]+)\s*</itunes:new-feed-url>")
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+NO_REDIRECT = urllib.request.build_opener(NoRedirect)
 
 
 def read_settings(path):
@@ -120,13 +141,130 @@ def app_settings(values, connection, warnings):
     return result
 
 
-def convert(db_path, primary_list, default_keep, settings_values):
+def is_private(url):
+    parts = urlsplit(url)
+    return bool(parts.query or parts.username or "token" in url.lower() or "private" in parts.path.lower())
+
+
+def shown(url):
+    return "a private address at " + urlsplit(url).hostname if is_private(url) else url
+
+
+def fetch(url, user_agent, follow):
+    request = urllib.request.Request(url, headers={"User-Agent": user_agent})
+    opener = urllib.request.build_opener() if follow else NO_REDIRECT
+    try:
+        with opener.open(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
+            return response.status, None, response.read(MAX_FEED_BYTES)
+    except urllib.error.HTTPError as error:
+        return error.code, error.headers.get("Location"), None
+
+
+def is_feed(body):
+    start = (body or b"")[:4000]
+    return b"<rss" in start or b"<feed" in start
+
+
+def next_address(url):
+    code, location, body = fetch(url, FETCH_USER_AGENT, False)
+    if location and code in PERMANENT_REDIRECTS + TEMPORARY_REDIRECTS:
+        target = urljoin(url, location)
+        if code in PERMANENT_REDIRECTS or target == url.replace("http://", "https://", 1):
+            return target, None
+        code, _, body = fetch(target, FETCH_USER_AGENT, True)
+    if code != 200:
+        return None, "HTTP %d" % code
+    if not is_feed(body):
+        return None, "not a feed"
+    match = NEW_FEED_URL.search(body)
+    if match:
+        moved = html.unescape(match.group(1).decode("utf-8", "replace"))
+        if moved != url and moved.startswith(("http://", "https://")):
+            return moved, None
+    return None, None
+
+
+def current_address(start):
+    url = start
+    seen = {url}
+    for _ in range(MAX_MOVES):
+        try:
+            moved, problem = next_address(url)
+        except (urllib.error.URLError, OSError, ValueError) as error:
+            return start, "could not connect (%s)" % getattr(error, "reason", error)
+        if problem:
+            return start, problem
+        if moved is None:
+            return url, None
+        if moved in seen:
+            return start, "its addresses redirect in a loop"
+        seen.add(moved)
+        url = moved
+    return start, "moved more than %d times" % MAX_MOVES
+
+
+def app_problem(url):
+    try:
+        code, _, body = fetch(url, APP_USER_AGENT, True)
+    except (urllib.error.URLError, OSError, ValueError) as error:
+        return "could not connect (%s)" % getattr(error, "reason", error)
+    if code != 200:
+        return "HTTP %d" % code
+    return None if is_feed(body) else "not a feed"
+
+
+def read_corrections(path):
+    if path is None or not path.is_file():
+        return {}
+    corrections = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(corrections, dict):
+        sys.exit("%s must hold an object of podcast names" % path)
+    for name, url in corrections.items():
+        if url is not None and not (isinstance(url, str) and url.startswith(("http://", "https://"))):
+            sys.exit("%s: '%s' needs an http(s) address or null" % (path, name))
+    return corrections
+
+
+def feed_addresses(feeds, corrections, online, report):
+    addresses = {}
+    names = set()
+    for _, name, url, _, _, _ in feeds:
+        if not url:
+            continue
+        title = display_name(name, url)
+        names.add(title)
+        address = url
+        if title in corrections:
+            address = corrections[title]
+            if address is None:
+                report["removed"].append(title)
+                addresses[url] = None
+                continue
+        if online:
+            address, problem = current_address(address)
+            if problem is None:
+                problem = app_problem(address)
+                if problem:
+                    problem = "Earmark gets " + problem
+            if problem:
+                report["problems"].append("%s: %s" % (title, problem))
+        if address != url:
+            report["moved"].append("%s: %s" % (title, shown(address)))
+        addresses[url] = address
+    for title in sorted(set(corrections) - names):
+        report["problems"].append("%s: in the corrections file but not in the backup" % title)
+    return addresses
+
+
+def convert(db_path, primary_list, default_keep, settings_values, corrections, online, report):
     connection = sqlite3.connect("file:" + Path(db_path).resolve().as_posix() + "?mode=ro", uri=True)
     warnings = []
 
     feeds = connection.execute(
         "SELECT feedId, name, url, category, feedPlayer, maxTracks FROM feeds ORDER BY _id").fetchall()
+    addresses = feed_addresses(feeds, corrections, online, report)
     url_by_id = {}
+    removed_ids = set()
     subscriptions = []
     speeds = []
     keep_latest = []
@@ -135,8 +273,13 @@ def convert(db_path, primary_list, default_keep, settings_values):
         if not url:
             warnings.append("Feed without a URL skipped: " + str(name))
             continue
+        title = display_name(name, url)
+        url = addresses[url]
+        if url is None:
+            removed_ids.add(feed_id)
+            continue
         url_by_id[feed_id] = url
-        subscriptions.append((display_name(name, url), url))
+        subscriptions.append((title, url))
         if feed_player is not None and feed_player > 0:
             speeds.append({"feedUrl": url, "speed": round(feed_player / 100.0, 2)})
         keep = max_tracks if max_tracks is not None else default_keep
@@ -144,7 +287,7 @@ def convert(db_path, primary_list, default_keep, settings_values):
             keep_latest.append({"feedUrl": url, "keepLatest": keep})
         tag = primary_category(category)
         if tag:
-            tags[tag].append(display_name(name, url))
+            tags[tag].append(title)
 
     lists = {}
     rows = connection.execute(
@@ -165,6 +308,9 @@ def convert(db_path, primary_list, default_keep, settings_values):
             warnings.append("Rule with unknown order %s in list %s skipped" % (playback_type, playlist_id))
             continue
         if feed_id:
+            if feed_id in removed_ids:
+                warnings.append("Rule for a removed feed in list %s skipped" % playlist_id)
+                continue
             if feed_id not in url_by_id:
                 warnings.append("Rule for unknown feed %s in list %s skipped" % (feed_id, playlist_id))
                 continue
@@ -225,6 +371,11 @@ def main():
     parser.add_argument("database", help="copy of beyondpod.db.autobak, opened read-only")
     parser.add_argument("--settings", help="Settings.xml.autobak (default: next to the database)")
     parser.add_argument("--out", help="output folder (default: next to the database)")
+    parser.add_argument("--corrections",
+                        help="feed-corrections.json: podcast name to new address, or null to leave it out "
+                             "(default: next to the database)")
+    parser.add_argument("--offline", action="store_true",
+                        help="keep BeyondPod's addresses instead of checking each feed for its current address")
     args = parser.parse_args()
 
     database = Path(args.database)
@@ -236,8 +387,17 @@ def main():
     out = Path(args.out) if args.out else database.parent
     out.mkdir(parents=True, exist_ok=True)
 
+    corrections_path = Path(args.corrections) if args.corrections else database.with_name("feed-corrections.json")
+    if args.corrections and not corrections_path.is_file():
+        sys.exit("No such file: %s" % corrections_path)
+    corrections = read_corrections(corrections_path)
+
     primary_list, default_keep, settings_values = read_settings(settings)
-    result, tags, rule_tags, subscriptions, warnings = convert(database, primary_list, default_keep, settings_values)
+    report = {"moved": [], "removed": [], "problems": []}
+    if not args.offline:
+        print("Checking each feed for its current address...")
+    result, tags, rule_tags, subscriptions, warnings = convert(database, primary_list, default_keep, settings_values,
+                                                               corrections, not args.offline, report)
 
     json_path = out / "smartplay-import.json"
     json_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -256,6 +416,13 @@ def main():
     print("App settings: %d" % len(result["appSettings"]))
     for key, value in result["appSettings"].items():
         print("  %s: %s" % (key, json.dumps(value)))
+    print("Corrections: %s" % (corrections_path if corrections else "none"))
+    for heading, key in (("New addresses", "moved"), ("Left out", "removed"),
+                         ("Feeds that need a correction", "problems")):
+        if report[key]:
+            print("%s: %d" % (heading, len(report[key])))
+            for line in report[key]:
+                print("  " + line)
     for warning in warnings:
         print("Warning: " + warning)
     print("Wrote %s, %s and %s" % (json_path, opml_path, tags_path))
