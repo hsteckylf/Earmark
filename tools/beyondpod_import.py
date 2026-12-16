@@ -15,18 +15,26 @@ OLDEST = 2
 PICK_ORDERS = {LATEST: "LATEST", OLDEST: "OLDEST"}
 PLACEHOLDER_CATEGORIES = {"", "Uncategorized"}
 SETTINGS_KEYS = ("PrimarySmartplayId", "DefaultKeepAtMostPodcasts")
+APP_SETTINGS_KEYS = ("DefaultPlaybackSpeed", "PlaybackSpeed1", "PlaybackSpeed2", "PauseOnHeadsetDisconnect",
+                     "AllowCellularConnections", "DownloadEnclosuresOnWiFiOnly", "DownloadEnclosuresWhenChargingOnly",
+                     "DefaultNumberPodcastsToDownload", "ForwardSkipInterval", "BackwardSkipInterval")
+REFRESH_MINUTES = (60, 120, 240, 480, 720, 1440, 4320)
+SKIP_SECONDS = (5, 10, 15, 20, 30, 45, 60)
+MIN_SPEED = 0.5
+MAX_SPEED = 4.0
+EPISODE_LIMIT_UNLIMITED = -1
 
 
 def read_settings(path):
     values = {}
     for element in ElementTree.parse(path).getroot():
         name = element.get("name")
-        if name in SETTINGS_KEYS:
+        if name in SETTINGS_KEYS or name in APP_SETTINGS_KEYS:
             values[name] = element.get("value", element.text)
     missing = [key for key in SETTINGS_KEYS if values.get(key) is None]
     if missing:
         sys.exit("Settings file has no " + ", ".join(missing))
-    return int(values["PrimarySmartplayId"]), int(values["DefaultKeepAtMostPodcasts"])
+    return int(values["PrimarySmartplayId"]), int(values["DefaultKeepAtMostPodcasts"]), values
 
 
 def primary_category(category):
@@ -40,7 +48,79 @@ def display_name(name, url):
     return "Untitled (feed at %s)" % urlsplit(url).hostname
 
 
-def convert(db_path, primary_list, default_keep):
+def as_bool(value):
+    return None if value is None else value.strip().lower() == "true"
+
+
+def as_number(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def refresh_minutes(connection, warnings):
+    periods = [period * interval // 60000 for period, interval in connection.execute(
+        "SELECT recPeriod, recInterval FROM scheduled_tasks WHERE active = 1")
+        if period and interval and period > 0 and interval > 0]
+    if not periods:
+        return None
+    fastest = min(periods)
+    minutes = min(REFRESH_MINUTES, key=lambda allowed: (abs(allowed - fastest), allowed))
+    if minutes != fastest:
+        warnings.append("Refresh every %d minutes is not offered; using %d" % (fastest, minutes))
+    return minutes
+
+
+def app_settings(values, connection, warnings):
+    result = {}
+    minutes = refresh_minutes(connection, warnings)
+    if minutes:
+        result["refreshIntervalMinutes"] = minutes
+    speeds = []
+    for key in ("DefaultPlaybackSpeed", "PlaybackSpeed1", "PlaybackSpeed2"):
+        speed = as_number(values.get(key))
+        if speed is None:
+            continue
+        if not MIN_SPEED <= speed <= MAX_SPEED:
+            warnings.append("%s %s is outside %s to %s; skipped" % (key, speed, MIN_SPEED, MAX_SPEED))
+            continue
+        speeds.append(round(speed, 2))
+        if key == "DefaultPlaybackSpeed":
+            result["playbackSpeed"] = round(speed, 2)
+    presets = sorted(set(speeds))
+    if presets:
+        result["playbackSpeedPresets"] = presets
+    pause = as_bool(values.get("PauseOnHeadsetDisconnect"))
+    if pause is not None:
+        result["pauseOnHeadsetDisconnect"] = pause
+    cellular = as_bool(values.get("AllowCellularConnections"))
+    wifi_only = as_bool(values.get("DownloadEnclosuresOnWiFiOnly"))
+    if cellular is not None:
+        result["mobileFeedRefresh"] = cellular
+        if wifi_only is not None:
+            result["mobileEpisodeDownload"] = cellular and not wifi_only
+            result["mobileAutoDownload"] = cellular and not wifi_only
+    downloads = as_number(values.get("DefaultNumberPodcastsToDownload"))
+    if downloads is not None:
+        result["autoDownload"] = downloads > 0
+        if downloads > 0:
+            result["episodeLimit"] = EPISODE_LIMIT_UNLIMITED
+    charging_only = as_bool(values.get("DownloadEnclosuresWhenChargingOnly"))
+    if charging_only is not None:
+        result["autoDownloadOnBattery"] = not charging_only
+    for key, name in (("ForwardSkipInterval", "fastForwardSeconds"), ("BackwardSkipInterval", "rewindSeconds")):
+        seconds = as_number(values.get(key))
+        if seconds is None:
+            continue
+        if seconds in SKIP_SECONDS:
+            result[name] = int(seconds)
+        else:
+            warnings.append("%s %s seconds is not offered; skipped" % (key, seconds))
+    return result
+
+
+def convert(db_path, primary_list, default_keep, settings_values):
     connection = sqlite3.connect("file:" + Path(db_path).resolve().as_posix() + "?mode=ro", uri=True)
     warnings = []
 
@@ -114,6 +194,7 @@ def convert(db_path, primary_list, default_keep):
         "lists": list(lists.values()),
         "feedSpeeds": speeds,
         "feedKeepLatest": keep_latest,
+        "appSettings": app_settings(settings_values, connection, warnings),
     }
     return result, tags, rule_tags, subscriptions, warnings
 
@@ -155,8 +236,8 @@ def main():
     out = Path(args.out) if args.out else database.parent
     out.mkdir(parents=True, exist_ok=True)
 
-    primary_list, default_keep = read_settings(settings)
-    result, tags, rule_tags, subscriptions, warnings = convert(database, primary_list, default_keep)
+    primary_list, default_keep, settings_values = read_settings(settings)
+    result, tags, rule_tags, subscriptions, warnings = convert(database, primary_list, default_keep, settings_values)
 
     json_path = out / "smartplay-import.json"
     json_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -172,6 +253,9 @@ def main():
     for entry in result["lists"]:
         print("  %s%s: %d rules" % (entry["name"], " (default)" if entry["isDefault"] else "", len(entry["rules"])))
     print("Tags: %d" % len(tags))
+    print("App settings: %d" % len(result["appSettings"]))
+    for key, value in result["appSettings"].items():
+        print("  %s: %s" % (key, json.dumps(value)))
     for warning in warnings:
         print("Warning: " + warning)
     print("Wrote %s, %s and %s" % (json_path, opml_path, tags_path))

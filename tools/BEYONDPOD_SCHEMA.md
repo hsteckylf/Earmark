@@ -13,7 +13,7 @@ Findings from `C:\Projects\apps\beyondpod-export\work.db`, a copy of `beyondpod.
 | `categories` | 1 | Yes: category names, in BeyondPod's order |
 | `tracks` | 37 | No: downloaded episodes from 18 feeds |
 | `episode_history` | 71 | No: played and downloaded episode URLs |
-| `scheduled_tasks` | 4 | No: update schedules for categories |
+| `scheduled_tasks` | 4 | Yes: the fastest active update schedule sets the refresh interval |
 | `change_history` | 0 | No |
 | `android_metadata` | 1 | No |
 
@@ -28,7 +28,22 @@ The global defaults that per-feed values fall back to are in `Settings.xml.autob
 | `DefaultNumberPodcastsToDownload` | 3 | `feeds.maxDownload` |
 | `PrimarySmartplayId` | 1 | `smartplaylist.playlistId` of the main list |
 
-That file also holds sign-in values (`GReaderCookie`, `GReaderAuthValue`, `CDSUserName` and others). The importer must read only the keys above.
+These keys in the same file become Earmark app settings (P6d):
+
+| Setting | Value | Earmark setting in `appSettings` |
+| --- | --- | --- |
+| `DefaultPlaybackSpeed` | 2.3 | `playbackSpeed` |
+| `PlaybackSpeed1`, `PlaybackSpeed2` | 1.8, 2.3 | `playbackSpeedPresets`, added to Earmark's presets |
+| `PauseOnHeadsetDisconnect` | false | `pauseOnHeadsetDisconnect` |
+| `AllowCellularConnections` | true | `mobileFeedRefresh` |
+| `DownloadEnclosuresOnWiFiOnly` | false | `mobileEpisodeDownload` and `mobileAutoDownload` (with cellular allowed) |
+| `DefaultNumberPodcastsToDownload` | 3 | `autoDownload` when above 0, with `episodeLimit` Unlimited because Keep only latest trims each podcast |
+| `DownloadEnclosuresWhenChargingOnly` | false | `autoDownloadOnBattery` (the opposite) |
+| `ForwardSkipInterval`, `BackwardSkipInterval` | 30, 10 | `fastForwardSeconds`, `rewindSeconds` |
+
+`scheduled_tasks` has three active update schedules (every 2, 3 and 3 hours, `recPeriod` × `recInterval` in milliseconds) and one inactive one; the fastest becomes `refreshIntervalMinutes` 120. `AllowEpisodeStreaming` is 0, which isn't decoded, so streaming over mobile data is left alone.
+
+That file also holds sign-in values (`GReaderCookie`, `GReaderAuthValue`, `CDSUserName` and others). The importer must read only the keys in these two tables.
 
 ## `categories`
 
@@ -131,3 +146,4 @@ The 10 rules in PLAN.md match rows 0 to 9 exactly. Row 10 (Category: Misc, Lates
 - Keep-latest: `maxTracks` NULL means the global default of 5, which would turn on Keep only latest 5 for 27 feeds. Earmark's options are Off, 1, 2, 3, 5, 7 and 10, so 5 and 7 both map directly.
 - Speed: write `feedPlayer / 100` for feeds above 0. Feeds at -1 or 0 get no speed, so they follow Earmark's global speed (set it to 2.3x), and changing the global speed later changes them too.
 - `maxTrackAge`, `maxDownload` and `autodelete` have no Earmark equivalent and are not imported.
+- App settings (P6d): Earmark's Import lists compares each `appSettings` value with the current setting and lists only the differences; nothing changes until they are confirmed. Unknown keys are ignored. A value Earmark doesn't offer (a refresh interval, skip time or episode limit outside its lists, or a speed outside 0.5x to 4.0x) rejects the whole import before anything is changed. The importer snaps the refresh interval to the nearest value Earmark offers and skips other values it can't map, with a warning.

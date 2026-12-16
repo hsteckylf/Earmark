@@ -568,8 +568,16 @@
     <string name="smartplay_export">Export lists</string>
     <string name="smartplay_export_done">Keep this file private. It contains your podcast addresses, and private feeds can include a personal access token.</string>
     <string name="smartplay_import">Import lists</string>
-    <string name="smartplay_import_message">Lists with the same name are replaced. Playback speeds in the file are applied to your podcasts.</string>
+    <string name="smartplay_import_message">Lists with the same name are replaced. Playback speeds in the file are applied to your podcasts. App settings in the file are shown to you before they change.</string>
     <string name="smartplay_import_done">Lists imported.</string>
+    <string name="smartplay_import_settings">Apply settings from the file?</string>
+    <string name="smartplay_import_settings_message">These settings in the file differ from yours:\n\n%1$s</string>
+    <string name="smartplay_import_settings_line">%1$s: %2$s → %3$s</string>
+    <string name="smartplay_import_settings_mobile">Mobile data: %1$s</string>
+    <string name="smartplay_import_settings_pause">Pause when headphones disconnect</string>
+    <string name="smartplay_import_settings_presets">Speed presets</string>
+    <string name="smartplay_import_settings_apply">Apply</string>
+    <string name="smartplay_import_settings_keep">Keep mine</string>
     <string name="smartplay_download_latest">Download latest episodes</string>
     <plurals name="smartplay_download_latest_message">
         <item quantity="one">Download %d episode? Each podcast with Keep only latest gets its newest unplayed episodes, up to that number.</item>
