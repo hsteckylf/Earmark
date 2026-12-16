@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts.CreateDocument;
 import androidx.activity.result.contract.ActivityResultContracts.GetContent;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.util.Pair;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -40,6 +41,8 @@ import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.databinding.SmartplayListFragmentBinding;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterface;
+import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
+import de.danoeh.antennapod.smartplay.AppSettingsImport;
 import de.danoeh.antennapod.smartplay.LatestDownloads;
 import de.danoeh.antennapod.smartplay.SmartPlayJson;
 import de.danoeh.antennapod.smartplay.SmartPlayList;
@@ -262,11 +265,39 @@ public class SmartPlayListFragment extends AnimatedFragment {
 
     private void importLists(Uri uri) {
         Context context = requireContext().getApplicationContext();
-        disposables.add(Single.fromCallable(() -> SmartPlayJson.importAll(repository, readText(context, uri)))
+        disposables.add(Single.fromCallable(() -> {
+            String text = readText(context, uri);
+            List<AppSettingsImport.Change> changes = AppSettingsImport.read(text);
+            return new Pair<>(SmartPlayJson.importAll(repository, text), changes);
+        })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(this::showImportResult,
+                .subscribe(result -> confirmSettings(result.first, result.second),
                         error -> showMessage(R.string.import_error_label, error.getMessage())));
+    }
+
+    private void confirmSettings(Set<String> unmatchedFeeds, List<AppSettingsImport.Change> changes) {
+        if (changes.isEmpty()) {
+            showImportResult(unmatchedFeeds);
+            return;
+        }
+        load();
+        Context context = requireContext().getApplicationContext();
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.smartplay_import_settings)
+                .setMessage(getString(R.string.smartplay_import_settings_message,
+                        AppSettingsImport.describe(requireContext(), changes)))
+                .setCancelable(false)
+                .setPositiveButton(R.string.smartplay_import_settings_apply, (dialog, which) -> {
+                    AppSettingsImport.apply(context, changes);
+                    if (AppSettingsImport.changesRefreshInterval(changes)) {
+                        FeedUpdateManager.getInstance().restartUpdateAlarm(context, true);
+                    }
+                    showImportResult(unmatchedFeeds);
+                })
+                .setNegativeButton(R.string.smartplay_import_settings_keep,
+                        (dialog, which) -> showImportResult(unmatchedFeeds))
+                .show();
     }
 
     private static String readText(Context context, Uri uri) throws IOException {
