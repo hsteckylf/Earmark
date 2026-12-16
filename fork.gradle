@@ -3,9 +3,11 @@
 def forkId = "io.github.hsteckylf.earmark"
 def forkBuild = (project.findProperty("forkBuild") ?: "1").toInteger()
 def forkVersion = project.findProperty("forkVersion")
+def upstreamVersionCode = android.defaultConfig.versionCode
 android {
     defaultConfig {
         applicationId forkId
+        buildConfigField "int", "UPSTREAM_VERSION_CODE", "${upstreamVersionCode}"
         versionCode 100000 + forkBuild
         versionName forkVersion ?: "${versionName}-dev"
     }

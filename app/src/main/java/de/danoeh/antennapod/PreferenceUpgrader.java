@@ -17,6 +17,7 @@ import de.danoeh.antennapod.ui.screen.AllEpisodesFragment;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import de.danoeh.antennapod.storage.preferences.UserPreferences.EnqueueLocation;
 import de.danoeh.antennapod.ui.screen.queue.QueueFragment;
+import de.danoeh.antennapod.ui.screen.smartplay.ForkUpgrade;
 import de.danoeh.antennapod.ui.swipeactions.SwipeAction;
 import de.danoeh.antennapod.ui.swipeactions.SwipeActions;
 
@@ -29,8 +30,8 @@ public class PreferenceUpgrader {
     public static void checkUpgrades(Context context) {
         prefs = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences upgraderPrefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        int oldVersion = upgraderPrefs.getInt(PREF_CONFIGURED_VERSION, -1);
-        int newVersion = BuildConfig.VERSION_CODE;
+        int oldVersion = ForkUpgrade.upstreamVersion(upgraderPrefs.getInt(PREF_CONFIGURED_VERSION, -1));
+        int newVersion = BuildConfig.UPSTREAM_VERSION_CODE;
 
         if (oldVersion != newVersion) {
             CrashReportWriter.getFile().delete();
