@@ -570,6 +570,12 @@
     <string name="smartplay_import">Import lists</string>
     <string name="smartplay_import_message">Lists with the same name are replaced. Playback speeds in the file are applied to your podcasts.</string>
     <string name="smartplay_import_done">Lists imported.</string>
+    <string name="smartplay_download_latest">Download latest episodes</string>
+    <plurals name="smartplay_download_latest_message">
+        <item quantity="one">Download %d episode? Each podcast with Keep only latest gets its newest unplayed episodes, up to that number.</item>
+        <item quantity="other">Download %d episodes? Each podcast with Keep only latest gets its newest unplayed episodes, up to that number.</item>
+    </plurals>
+    <string name="smartplay_download_latest_none">The latest episodes are already downloaded. Only podcasts with Keep only latest are included.</string>
     <string name="smartplay_import_unmatched">Lists imported. You are not subscribed to these podcasts, so their rules are skipped until you are:\n\n%1$s</string>
     <string name="date">Date</string>
     <string name="duration">Duration</string>

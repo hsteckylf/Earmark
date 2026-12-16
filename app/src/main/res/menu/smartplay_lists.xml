@@ -11,4 +11,9 @@
         android:id="@+id/smartplay_import_item"
         android:title="@string/smartplay_import"
         custom:showAsAction="never" />
+
+    <item
+        android:id="@+id/smartplay_download_latest_item"
+        android:title="@string/smartplay_download_latest"
+        custom:showAsAction="never" />
 </menu>

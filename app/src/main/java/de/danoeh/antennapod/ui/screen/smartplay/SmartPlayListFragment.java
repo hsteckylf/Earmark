@@ -29,6 +29,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -37,6 +38,9 @@ import java.util.Set;
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.databinding.SmartplayListFragmentBinding;
+import de.danoeh.antennapod.model.feed.FeedItem;
+import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterface;
+import de.danoeh.antennapod.smartplay.LatestDownloads;
 import de.danoeh.antennapod.smartplay.SmartPlayJson;
 import de.danoeh.antennapod.smartplay.SmartPlayList;
 import de.danoeh.antennapod.smartplay.SmartPlayRepository;
@@ -174,6 +178,9 @@ public class SmartPlayListFragment extends AnimatedFragment {
             } else if (item.getItemId() == R.id.smartplay_import_item) {
                 importLauncher.launch("*/*");
                 return true;
+            } else if (item.getItemId() == R.id.smartplay_download_latest_item) {
+                findLatestDownloads();
+                return true;
             }
         } catch (ActivityNotFoundException e) {
             Snackbar.make(binding.getRoot(), R.string.unable_to_start_system_file_manager, Snackbar.LENGTH_LONG)
@@ -181,6 +188,41 @@ public class SmartPlayListFragment extends AnimatedFragment {
             return true;
         }
         return false;
+    }
+
+    private void findLatestDownloads() {
+        disposables.add(Single.fromCallable(() -> LatestDownloads.find(repository))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(this::confirmLatestDownloads,
+                        error -> showMessage(R.string.error_label, error.getMessage())));
+    }
+
+    private void confirmLatestDownloads(List<FeedItem> items) {
+        List<FeedItem> episodes = new ArrayList<>();
+        for (FeedItem episode : items) {
+            if (!DownloadServiceInterface.get().isDownloadingEpisode(episode.getMedia().getDownloadUrl())) {
+                episodes.add(episode);
+            }
+        }
+        if (episodes.isEmpty()) {
+            showMessage(R.string.smartplay_download_latest, getString(R.string.smartplay_download_latest_none));
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.smartplay_download_latest)
+                .setMessage(getResources().getQuantityString(R.plurals.smartplay_download_latest_message,
+                        episodes.size(), episodes.size()))
+                .setPositiveButton(R.string.download_label, (dialog, which) -> {
+                    for (FeedItem episode : episodes) {
+                        DownloadServiceInterface.get().download(requireContext(), episode);
+                    }
+                    Snackbar.make(binding.getRoot(), getResources().getQuantityString(
+                            R.plurals.downloading_episodes_message, episodes.size(), episodes.size()),
+                            Snackbar.LENGTH_LONG).show();
+                })
+                .setNegativeButton(R.string.cancel_label, null)
+                .show();
     }
 
     private void exportLists(@Nullable Uri uri) {
