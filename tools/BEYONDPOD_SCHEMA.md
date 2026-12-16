@@ -11,7 +11,7 @@ Findings from `C:\Projects\apps\beyondpod-export\work.db`, a copy of `beyondpod.
 | `feeds` | 28 | Yes: feed URL, name, category, per-feed speed and cleanup |
 | `smartplaylist` | 12 | Yes: SmartPlay rules |
 | `categories` | 1 | Yes: category names, in BeyondPod's order |
-| `tracks` | 37 | No: downloaded episodes from 18 feeds |
+| `tracks` | 37 | By `beyondpod_played.py`: downloaded episodes from 18 feeds, with `played` and `playedTime` |
 | `episode_history` | 71 | No: played and downloaded episode URLs |
 | `scheduled_tasks` | 4 | Yes: the fastest active update schedule sets the refresh interval |
 | `change_history` | 0 | No |
@@ -148,4 +148,5 @@ The 10 rules in PLAN.md match rows 0 to 9 exactly. Row 10 (Category: Misc, Lates
 - Keep-latest: `maxTracks` NULL means the global default of 5, which would turn on Keep only latest 5 for 27 feeds. Earmark's options are Off, 1, 2, 3, 5, 7 and 10, so 5 and 7 both map directly.
 - Speed: write `feedPlayer / 100` for feeds above 0. Feeds at -1 or 0 get no speed, so they follow Earmark's global speed (set it to 2.3x), and changing the global speed later changes them too.
 - `maxTrackAge`, `maxDownload` and `autodelete` have no Earmark equivalent and are not imported.
+- Played episodes (P6f): `BeyondPodItemHistory.bin.autobak` lists, per feed, the Java `hashCode` of each read episode's guid, but BeyondPod marks most episodes read as soon as they arrive, so it doesn't say what was played. `tools/beyondpod_played.py` uses `tracks` instead: it copies an Earmark database export, keeps the episodes BeyondPod still has downloaded and unplayed (matched by guid hash, then enclosure URL, then title) unplayed at BeyondPod's position, leaves episodes newer than `feeds.pubDate` (the newest episode BeyondPod knew) as they are, and marks every other episode played and removes it from the queue. Import the copy with Database import.
 - App settings (P6d): Earmark's Import lists compares each `appSettings` value with the current setting and lists only the differences; nothing changes until they are confirmed. Unknown keys are ignored. A value Earmark doesn't offer (a refresh interval, skip time or episode limit outside its lists, or a speed outside 0.5x to 4.0x) rejects the whole import before anything is changed. The importer snaps the refresh interval to the nearest value Earmark offers and skips other values it can't map, with a warning.
