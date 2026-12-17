@@ -1,6 +1,7 @@
 package de.danoeh.antennapod.ui.screen.smartplay;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.os.Build;
@@ -71,6 +72,7 @@ import de.danoeh.antennapod.ui.appstartintent.MainActivityStarter;
 import de.danoeh.antennapod.ui.appstartintent.MediaButtonStarter;
 import de.danoeh.antennapod.ui.appstartintent.OnlineFeedviewActivityStarter;
 import de.danoeh.antennapod.ui.chapters.ChapterUtils;
+import de.danoeh.antennapod.ui.cleaner.HtmlToPlainText;
 import de.danoeh.antennapod.ui.common.Converter;
 import de.danoeh.antennapod.ui.episodes.ImageResourceUtils;
 import de.danoeh.antennapod.ui.episodes.PlaybackSpeedUtils;
@@ -100,6 +102,7 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
     private boolean seekedToChapterStart = false;
     private int currentChapterIndex = -1;
     private OnBackPressedCallback notesBackCallback;
+    private int orientation;
 
     private final BottomSheetBehavior.BottomSheetCallback sheetCallback =
             new BottomSheetBehavior.BottomSheetCallback() {
@@ -130,6 +133,7 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = CompactPlayerFragmentBinding.inflate(inflater, container, false);
+        orientation = getResources().getConfiguration().orientation;
         binding.getRoot().setOnTouchListener((v, event) -> true);
         binding.toolbar.setTitle("");
         binding.toolbar.setNavigationOnClickListener(v ->
@@ -153,6 +157,9 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
         binding.chipSleep.setOnClickListener(v ->
                 new SleepTimerDialog().show(getChildFragmentManager(), "SleepTimerDialog"));
         binding.chipNotes.setOnClickListener(v -> showNotes(true));
+        binding.txtvDescription.setOnClickListener(v -> showNotes(true));
+        binding.txtvDescription.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight,
+                oldBottom) -> fitDescription());
         binding.notesToolbar.setNavigationOnClickListener(v -> showNotes(false));
         binding.notesPager.setUserInputEnabled(false);
         binding.notesPager.setAdapter(new FragmentStateAdapter(this) {
@@ -281,10 +288,20 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
         binding = null;
     }
 
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (binding != null && newConfig.orientation != orientation) {
+            currentMedia = null;
+            getParentFragmentManager().beginTransaction().detach(this).commitNowAllowingStateLoss();
+            getParentFragmentManager().beginTransaction().attach(this).commitNowAllowingStateLoss();
+        }
+    }
+
     private void applySettings() {
         String artwork = PlayerSettings.artwork(requireContext());
         binding.largeCover.setVisibility(PlayerSettings.ARTWORK_LARGE.equals(artwork) ? View.VISIBLE : View.GONE);
-        binding.spacer.setVisibility(PlayerSettings.ARTWORK_LARGE.equals(artwork) ? View.GONE : View.VISIBLE);
+        binding.txtvDescription.setVisibility(PlayerSettings.ARTWORK_LARGE.equals(artwork) ? View.GONE : View.VISIBLE);
         binding.thumbnail.setVisibility(PlayerSettings.ARTWORK_THUMBNAIL.equals(artwork) ? View.VISIBLE : View.GONE);
         binding.backdrop.setVisibility(PlayerSettings.ARTWORK_BLURRED.equals(artwork) ? View.VISIBLE : View.GONE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -340,6 +357,9 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
         disposable = Maybe.<Loaded>create(emitter -> {
             FeedMedia media = DBReader.getFeedMedia(PlaybackPreferences.getCurrentlyPlayingFeedMediaId());
             if (media != null) {
+                if (media.getItem() != null) {
+                    DBReader.loadDescriptionOfFeedItem(media.getItem());
+                }
                 if (includingChapters) {
                     ChapterUtils.loadChapters(media, context, false);
                 }
@@ -376,6 +396,8 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
         Feed feed = item != null ? item.getFeed() : null;
         binding.txtvPodcast.setText(feed != null ? feed.getTitle() : "");
         binding.txtvTitle.setText(currentMedia.getEpisodeTitle());
+        binding.txtvDescription.setText(item != null
+                ? HtmlToPlainText.getPlainText(item.getDescription()).replaceAll("\\s*\\n\\s*", "\n") : "");
         String date = item != null && item.getPubDate() != null
                 ? DateUtils.formatDateTime(getContext(), item.getPubDate().getTime(),
                         DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH) : "";
@@ -384,6 +406,17 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
         binding.txtvNumber.setVisibility(PlayerSettings.showEpisodeNumber(requireContext()) ? View.VISIBLE : View.GONE);
         if (mediaChanged) {
             loadImages();
+        }
+    }
+
+    private void fitDescription() {
+        int lines = Math.max(1, binding.txtvDescription.getHeight() / binding.txtvDescription.getLineHeight());
+        if (binding.txtvDescription.getMaxLines() != lines) {
+            binding.txtvDescription.post(() -> {
+                if (binding != null) {
+                    binding.txtvDescription.setMaxLines(lines);
+                }
+            });
         }
     }
 
