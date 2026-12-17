@@ -5,6 +5,7 @@ import de.danoeh.antennapod.parser.feed.HandlerState;
 import de.danoeh.antennapod.parser.feed.element.SyndElement;
 import org.xml.sax.Attributes;
 import de.danoeh.antennapod.model.feed.FeedFunding;
+import de.danoeh.antennapod.smartplay.serviceinterface.EpisodeMetaCollector;
 
 public class PodcastIndex extends Namespace {
 
@@ -53,6 +54,7 @@ public class PodcastIndex extends Namespace {
             return;
         }
         String content = state.getContentBuf().toString();
+        EpisodeMetaCollector.getInstance().onItunesElement(localName, content, state.getCurrentItem());
         if (FUNDING.equals(localName) && state.getCurrentFunding() != null && !TextUtils.isEmpty(content)) {
             state.getCurrentFunding().setContent(content);
         }

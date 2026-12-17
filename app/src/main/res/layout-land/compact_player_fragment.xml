@@ -364,11 +364,25 @@
                             android:layout_width="8dp"
                             android:layout_height="0dp" />
 
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipKeep"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/compact_player_keep_note"
+                            style="@style/Widget.Material3.Chip.Assist"
+                            app:chipIcon="@drawable/ic_pencil"
+                            app:chipMinHeight="48dp" />
+
+                        <Space
+                            android:layout_width="8dp"
+                            android:layout_height="0dp" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/butSpeed"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1.4"
+                            android:layout_weight="1"
                             android:contentDescription="@string/playback_speed"
                             android:minHeight="56dp"
                             android:textAppearance="?attr/textAppearanceTitleMedium"

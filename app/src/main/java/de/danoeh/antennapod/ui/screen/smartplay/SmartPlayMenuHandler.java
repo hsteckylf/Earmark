@@ -19,11 +19,13 @@ import de.danoeh.antennapod.actionbutton.StreamActionButton;
 import de.danoeh.antennapod.activity.MainActivity;
 import de.danoeh.antennapod.event.MessageEvent;
 import de.danoeh.antennapod.model.feed.FeedItem;
+import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.smartplay.DeviceSpeedImpl;
 import de.danoeh.antennapod.smartplay.SmartPlayGenerator;
 import de.danoeh.antennapod.smartplay.SmartPlayList;
 import de.danoeh.antennapod.smartplay.SmartPlayRepository;
 import de.danoeh.antennapod.storage.database.DBReader;
+import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Maybe;
@@ -67,30 +69,23 @@ public class SmartPlayMenuHandler {
 
     private static void play(MainActivity activity) {
         Context context = activity.getApplicationContext();
-        SmartPlayRepository repository = new SmartPlayRepository(activity);
         Maybe.fromCallable(
                 () -> {
-                    SmartPlayList list = repository.getDefaultList();
-                    if (list == null) {
-                        return null;
+                    FeedMedia current = DBReader.getFeedMedia(PlaybackPreferences.getCurrentlyPlayingFeedMediaId());
+                    if (current != null && current.getItem() != null) {
+                        return current.getItem();
                     }
-                    SmartPlayGenerator.generate(context, repository, list).get();
-                    return DBReader.getQueue();
+                    List<FeedItem> queue = DBReader.getQueue();
+                    return queue.isEmpty() ? null : queue.get(0);
                 })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(queue -> {
-                    if (queue.isEmpty()) {
-                        EventBus.getDefault().post(new MessageEvent(
-                                context.getString(R.string.smartplay_preview_empty)));
-                    } else if (!activity.isFinishing()) {
-                        playItem(activity, queue.get(0));
+                .subscribe(item -> {
+                    if (!activity.isFinishing()) {
+                        playItem(activity, item);
                     }
-                }, SmartPlayMenuHandler::showError, () -> {
-                    if (!activity.isFinishing() && !activity.getSupportFragmentManager().isStateSaved()) {
-                        activity.loadChildFragment(new SmartPlayListFragment());
-                    }
-                });
+                }, SmartPlayMenuHandler::showError, () -> EventBus.getDefault().post(new MessageEvent(
+                        context.getString(R.string.smartplay_queue_empty))));
     }
 
     private static void playItem(MainActivity activity, FeedItem item) {

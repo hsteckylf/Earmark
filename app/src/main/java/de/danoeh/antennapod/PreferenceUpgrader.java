@@ -44,6 +44,7 @@ public class PreferenceUpgrader {
     private static void upgrade(int oldVersion, int newVersion, Context context) {
         if (oldVersion == -1) {
             //New installation
+            ForkUpgrade.newInstall(context);
             return;
         }
         if (oldVersion < 1070196) {

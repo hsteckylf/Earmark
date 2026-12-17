@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:tools="http://schemas.android.com/tools"
+        xmlns:aapt="http://schemas.android.com/aapt"
+        tools:ignore="NewApi">
+    <aapt:attr name="android:drawable">
+        <vector
+                android:width="48dp"
+                android:height="48dp"
+                android:viewportHeight="24.0"
+                android:viewportWidth="24.0">
+            <group android:name="slide">
+                <path
+                        android:name="entering"
+                        android:fillAlpha="0"
+                        android:fillColor="?attr/action_icon_color"
+                        android:pathData="M20.5,12l8.5,6L29,6l-8.5,6z" />
+                <path
+                        android:fillColor="?attr/action_icon_color"
+                        android:pathData="M11.5,12l8.5,6L20,6l-8.5,6z" />
+                <path
+                        android:name="leading"
+                        android:fillColor="?attr/action_icon_color"
+                        android:pathData="M11,18L11,6l-8.5,6 8.5,6z" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="slide">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                    android:duration="@integer/fragment_transition_duration"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:propertyName="translateX"
+                    android:valueFrom="0"
+                    android:valueTo="-9" />
+        </aapt:attr>
+    </target>
+    <target android:name="entering">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                    android:duration="@integer/fragment_transition_duration"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1" />
+        </aapt:attr>
+    </target>
+    <target android:name="leading">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                    android:duration="@integer/fragment_transition_duration"
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0" />
+        </aapt:attr>
+    </target>
+</animated-vector>
