@@ -16,12 +16,15 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat;
 import androidx.fragment.app.Fragment;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.media3.session.MediaController;
@@ -98,6 +101,7 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
     private CompactPlayerFragmentBinding binding;
     private FeedMedia currentMedia;
     private String episodeNumber;
+    private long notePosition;
     private Disposable disposable;
     private boolean seekedToChapterStart = false;
     private int currentChapterIndex = -1;
@@ -157,6 +161,7 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
         binding.chipSleep.setOnClickListener(v ->
                 new SleepTimerDialog().show(getChildFragmentManager(), "SleepTimerDialog"));
         binding.chipNotes.setOnClickListener(v -> showNotes(true));
+        binding.chipKeep.setOnClickListener(v -> addKeepNote());
         binding.txtvDescription.setOnClickListener(v -> showNotes(true));
         binding.txtvDescription.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight,
                 oldBottom) -> fitDescription());
@@ -190,6 +195,7 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
 
     private void setupControlButtons() {
         binding.butRev.setOnClickListener(v -> {
+            animateSkip(binding.butRev, R.drawable.smartplay_animate_fast_rewind);
             if (BuildConfig.USE_MEDIA3_PLAYBACK_SERVICE) {
                 final FeedMedia media = currentMedia;
                 PlaybackController.bindToMedia3Service(getContext(), controller -> {
@@ -227,6 +233,7 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
             }
         });
         binding.butFF.setOnClickListener(v -> {
+            animateSkip(binding.butFF, R.drawable.smartplay_animate_fast_forward);
             if (BuildConfig.USE_MEDIA3_PLAYBACK_SERVICE) {
                 final FeedMedia media = currentMedia;
                 PlaybackController.bindToMedia3Service(getContext(), controller -> {
@@ -566,6 +573,7 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
         if (binding == null) {
             return;
         }
+        notePosition = event.getPosition();
         float playbackSpeed = currentMedia != null ? PlaybackSpeedUtils.getCurrentPlaybackSpeed(currentMedia) : 1.0f;
         TimeSpeedConverter converter = new TimeSpeedConverter(playbackSpeed);
         int convertedPosition = converter.convert(event.getPosition());
@@ -670,6 +678,35 @@ public class CompactPlayerFragment extends Fragment implements SeekBar.OnSeekBar
                 .alpha(0f).scaleX(.8f).scaleY(.8f)
                 .setDuration(200)
                 .start();
+    }
+
+    private void addKeepNote() {
+        if (currentMedia == null) {
+            return;
+        }
+        if (PlaybackService.isRunning
+                && PlaybackPreferences.getCurrentPlayerStatus() == PlaybackPreferences.PLAYER_STATUS_PLAYING) {
+            if (BuildConfig.USE_MEDIA3_PLAYBACK_SERVICE) {
+                PlaybackController.bindToMedia3Service(getContext(), MediaController::pause);
+            } else {
+                requireActivity().sendBroadcast(
+                        MediaButtonStarter.createIntent(getContext(), KeyEvent.KEYCODE_MEDIA_PAUSE));
+            }
+        }
+        FeedItem item = currentMedia.getItem();
+        Feed feed = item != null ? item.getFeed() : null;
+        String date = item != null && item.getPubDate() != null ? KeepNote.date(item.getPubDate()) : null;
+        KeepNote.open(requireContext(), KeepNote.text(feed != null ? feed.getTitle() : null,
+                currentMedia.getEpisodeTitle(), episodeNumber, date, notePosition),
+                getString(R.string.compact_player_keep_note));
+    }
+
+    private void animateSkip(ImageButton button, @DrawableRes int animation) {
+        AnimatedVectorDrawableCompat icon = AnimatedVectorDrawableCompat.create(requireContext(), animation);
+        if (icon != null) {
+            button.setImageDrawable(icon);
+            icon.start();
+        }
     }
 
     private void seekWithoutPlaybackService(FeedMedia media, int position) {

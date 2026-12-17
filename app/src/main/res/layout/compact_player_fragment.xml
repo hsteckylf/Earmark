@@ -364,6 +364,20 @@
                                 app:chipIcon="@drawable/ic_sleep"
                                 app:chipMinHeight="56dp" />
 
+                            <Space
+                                android:layout_width="8dp"
+                                android:layout_height="0dp" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipKeep"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/compact_player_keep_note"
+                                style="@style/Widget.Material3.Chip.Assist"
+                                app:chipIcon="@drawable/ic_pencil"
+                                app:chipMinHeight="56dp" />
+
                         </LinearLayout>
 
                         <com.google.android.material.button.MaterialButton

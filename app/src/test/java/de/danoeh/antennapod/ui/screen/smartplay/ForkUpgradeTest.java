@@ -9,10 +9,12 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import java.util.Arrays;
 import de.danoeh.antennapod.BuildConfig;
 import de.danoeh.antennapod.PreferenceUpgrader;
 import de.danoeh.antennapod.storage.preferences.UserPreferences;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
@@ -47,5 +49,26 @@ public class ForkUpgradeTest {
 
         assertEquals("60", prefs.getString(UserPreferences.PREF_UPDATE_INTERVAL_MINUTES, null));
         assertEquals(100015, versionPrefs.getInt("version_code", -1));
+        assertFalse(prefs.contains(UserPreferences.PREF_DEFAULT_PAGE));
+        assertFalse(prefs.contains(UserPreferences.PREF_HIDDEN_DRAWER_ITEMS));
+    }
+
+    @Test
+    public void testNewInstallUsesEarmarkDefaults() {
+        Context context = RuntimeEnvironment.getApplication();
+        UserPreferences.init(context);
+
+        PreferenceUpgrader.checkUpgrades(context);
+
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        assertEquals("QueueFragment", UserPreferences.getDefaultPage());
+        assertTrue(UserPreferences.shouldShowRemainingTime());
+        assertTrue(UserPreferences.timeRespectsSpeed());
+        assertTrue(prefs.getBoolean(UserPreferences.PREF_TINTED_COLORS, false));
+        assertEquals(Arrays.asList("NewEpisodesFragment", "AddFeedFragment", "EpisodesFragment", "FavoritesFragment"),
+                UserPreferences.getHiddenDrawerItems());
+        assertEquals(Arrays.asList("QueueFragment", "SubscriptionFragment", "StatisticsFragment",
+                "DownloadsFragment", "PlaybackHistoryFragment", "HomeFragment", "SubscriptionList"),
+                UserPreferences.getVisibleDrawerItemOrder());
     }
 }

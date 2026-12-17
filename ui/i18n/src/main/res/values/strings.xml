@@ -465,6 +465,7 @@
     <string name="silent_guard_open">Open</string>
     <string name="compact_player_notes">Notes</string>
     <string name="compact_player_sleep">Sleep</string>
+    <string name="compact_player_keep_note">Add note</string>
     <string name="compact_player_number">#%1$s · %2$s</string>
     <string name="compact_player_speed">%1$sx</string>
     <string name="player_settings_title">Player</string>
@@ -553,6 +554,7 @@
     <string name="smartplay_move_down">Move down</string>
     <string name="smartplay_save">Save</string>
     <string name="smartplay_preview">Preview</string>
+    <string name="smartplay_queue_empty">The queue is empty. Generate SmartPlay fills it from your rules.</string>
     <string name="smartplay_preview_empty">No episodes match. Only downloaded episodes that you have not finished are picked.</string>
     <string name="smartplay_preview_rule">Rule %1$d · %2$s</string>
     <string name="smartplay_preview_current">Playing now · %1$s</string>

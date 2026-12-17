@@ -29,7 +29,6 @@ public class SmartPlayTriggerImpl extends SmartPlayTrigger {
         } catch (RuntimeException e) {
             Log.e(TAG, Log.getStackTraceString(e));
         }
-        schedule(context);
     }
 
     @Override
