@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="earmark_icon_background">#FFFFFFFF</color>
+    <color name="earmark_icon_foreground">#FF121212</color>
+    <color name="earmark_icon_accent">#FFFF7A1A</color>
+</resources>
