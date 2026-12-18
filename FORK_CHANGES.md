@@ -38,6 +38,21 @@ Every upstream AntennaPod file this fork modifies. Use it as the checklist when 
 | `app/src/androidTest/.../ui/AboutFragmentTest.java` | Tests for the fork notice and Report bug; checks scroll to the entry first | Covers the screens above |
 | `.github/ISSUE_TEMPLATE/*.yml` | Links and app name refer to Earmark | Bug reports reach this repo, not AntennaPod |
 
+## Resources that replace upstream ones
+
+These are new files in `app/src/main/res`. They have the same names as upstream resources in `ui/common` and `ui/notifications`, so the app module's copies win and no upstream file changes. After an upstream merge, check that upstream has not renamed the resources or added new densities of them.
+
+| Earmark file | Replaces | What it shows |
+| --- | --- | --- |
+| `mipmap-anydpi-v26/ic_launcher.xml` | The adaptive launcher icon | Earmark icon from `drawable/earmark_icon_foreground.xml` on `earmark_icon_background`. The themed (monochrome) icon is `drawable/earmark_icon_monochrome.xml`: the same shapes with real cut-outs, since themed icons ignore color |
+| `mipmap-anydpi/ic_launcher.xml` | The PNG launcher icons on Android 6 and 7 | The same icon as a rounded square |
+| `drawable/launcher_animate.xml` | The animated splash screen icon | The Earmark icon, without animation |
+| `drawable-anydpi/ic_notification.xml` | The playback notification and media session icon | Headphones and banner silhouette |
+| `drawable-anydpi/ic_notification_new.xml` | The new episodes notification icon | The banner with the RSS symbol |
+| `drawable-anydpi/logo_monochrome.xml` | The white logo in the rating dialog and Echo | The Earmark icon in white |
+
+`values/earmark_icon_colors.xml` sets the icon's colors; `app/src/debug/res/values/earmark_icon_colors.xml` swaps black and white so Earmark Debug is easy to tell apart. The source artwork and PNG exports (512 px store icon, line-art versions) are in `branding/`.
+
 ## If you fork Earmark
 
 Settings hides the About and Report bug screens and shows a GPL violation notice when the application ID is not Earmark's. `ForkIdentityTest` and `AboutFragmentTest` fail for the same reason. Keep the check and the tests, and make them yours:
