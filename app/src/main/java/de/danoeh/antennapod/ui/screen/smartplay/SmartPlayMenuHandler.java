@@ -26,6 +26,7 @@ import de.danoeh.antennapod.smartplay.SmartPlayList;
 import de.danoeh.antennapod.smartplay.SmartPlayRepository;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
+import de.danoeh.antennapod.ui.screen.preferences.PreferenceActivity;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Maybe;
@@ -46,7 +47,9 @@ public class SmartPlayMenuHandler {
         String deviceKey = intent.getStringExtra(DeviceSpeedImpl.EXTRA_DEVICE_KEY);
         if (deviceKey != null) {
             intent.removeExtra(DeviceSpeedImpl.EXTRA_DEVICE_KEY);
-            DeviceSpeedDialogs.showDevice(activity, deviceKey);
+            activity.startActivity(new Intent(activity, PreferenceActivity.class)
+                    .putExtra(PreferenceActivity.OPEN_PLAYBACK_SETTINGS, true)
+                    .putExtra(DeviceSpeedImpl.EXTRA_DEVICE_KEY, deviceKey));
         }
     }
 

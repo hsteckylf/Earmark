@@ -2,6 +2,7 @@ package de.danoeh.antennapod.smartplay;
 
 import android.bluetooth.BluetoothClass;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.media.AudioDeviceInfo;
 
@@ -89,6 +90,44 @@ public class DeviceSpeedTest {
         assertTrue(AudioOutput.isCategoryKnown(AudioDeviceInfo.TYPE_BLE_HEADSET, null));
         assertTrue(AudioOutput.isCategoryKnown(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
                 BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER));
+        assertTrue(AudioOutput.isCategoryKnown(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+                BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET));
+        assertFalse(AudioOutput.isCategoryKnown(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+                BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE));
+    }
+
+    @Test
+    public void testEachUsbAdapterHasItsOwnKey() {
+        assertEquals("wired:USB-C Audio", AudioOutput.wiredKey(AudioDeviceInfo.TYPE_USB_HEADSET, "USB-C Audio"));
+        assertEquals("wired:Dongle", AudioOutput.wiredKey(AudioDeviceInfo.TYPE_USB_DEVICE, "Dongle"));
+        assertEquals("wired", AudioOutput.wiredKey(AudioDeviceInfo.TYPE_USB_DEVICE, ""));
+        assertEquals("wired", AudioOutput.wiredKey(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, "Pixel 9 Pro"));
+    }
+
+    @Test
+    public void testGuessedTypeIsCorrectedOnceIdentified() {
+        String key = "bt:C12|AB:CD";
+        profiles.touch(new AudioOutput(key, "C12", DeviceSpeedSettings.EARBUDS, false), 1000);
+        assertTrue(profiles.get(key).categoryGuessed);
+        profiles.setSpeedPercent(key, 70);
+
+        profiles.touch(new AudioOutput(key, "C12", DeviceSpeedSettings.BLUETOOTH_SPEAKER, true), 2000);
+        AudioDeviceProfiles.Profile profile = profiles.get(key);
+        assertEquals(DeviceSpeedSettings.BLUETOOTH_SPEAKER, profile.category);
+        assertEquals(Integer.valueOf(70), profile.speedPercent);
+        assertFalse(profile.categoryGuessed);
+    }
+
+    @Test
+    public void testChosenTypeIsKept() {
+        String key = "bt:C12|AB:CD";
+        profiles.touch(new AudioOutput(key, "C12", DeviceSpeedSettings.EARBUDS, false), 1000);
+        profiles.setCategory(key, DeviceSpeedSettings.BLUETOOTH_SPEAKER);
+
+        profiles.touch(new AudioOutput(key, "C12", DeviceSpeedSettings.EARBUDS, true), 2000);
+        AudioDeviceProfiles.Profile profile = profiles.get(key);
+        assertEquals(DeviceSpeedSettings.BLUETOOTH_SPEAKER, profile.category);
+        assertFalse(profile.categoryGuessed);
     }
 
     @Test
@@ -130,10 +169,28 @@ public class DeviceSpeedTest {
     }
 
     @Test
+    public void testUpgradeFromVersionThree() {
+        SQLiteDatabase db = SQLiteDatabase.create(null);
+        db.execSQL("CREATE TABLE audio_device_profile (device_key TEXT PRIMARY KEY, display_name TEXT NOT NULL,"
+                + " category TEXT NOT NULL, speed_pct INTEGER, last_seen INTEGER NOT NULL)");
+        db.execSQL("INSERT INTO audio_device_profile VALUES ('bt:C12|AB:CD', 'C12', 'EARBUDS', NULL, 1)");
+        db.execSQL("INSERT INTO audio_device_profile VALUES ('bt:Car|AB:CD', 'Car', 'CAR', NULL, 1)");
+        db.execSQL("INSERT INTO audio_device_profile VALUES ('speaker', 'Phone speaker', 'SPEAKER', NULL, 1)");
+        database.onUpgrade(db, 3, 4);
+        try (Cursor cursor = db.rawQuery("SELECT device_key FROM audio_device_profile"
+                + " WHERE category_guessed = 1", null)) {
+            assertEquals(1, cursor.getCount());
+            assertTrue(cursor.moveToFirst());
+            assertEquals("bt:C12|AB:CD", cursor.getString(0));
+        }
+        db.close();
+    }
+
+    @Test
     public void testUpgradeFromVersionTwo() {
         SQLiteDatabase db = SQLiteDatabase.create(null);
         db.execSQL("CREATE TABLE episode_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL)");
-        database.onUpgrade(db, 2, 3);
+        database.onUpgrade(db, 2, 4);
         db.execSQL("INSERT INTO episode_event (at, device_name, speed) VALUES (1, 'Pixel Buds', 1.6)");
         db.execSQL("INSERT INTO audio_device_profile (device_key, display_name, category, last_seen)"
                 + " VALUES ('speaker', 'Phone speaker', 'SPEAKER', 1)");

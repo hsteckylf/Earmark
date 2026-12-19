@@ -8,7 +8,7 @@ import androidx.annotation.NonNull;
 
 public class SmartPlayDatabase extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "SmartPlay.db";
-    private static final int VERSION = 3;
+    private static final int VERSION = 4;
 
     static final String TABLE_LIST = "smartplay_list";
     static final String TABLE_RULE = "smartplay_rule";
@@ -74,7 +74,8 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
             + "display_name TEXT NOT NULL,"
             + "category TEXT NOT NULL,"
             + "speed_pct INTEGER,"
-            + "last_seen INTEGER NOT NULL)";
+            + "last_seen INTEGER NOT NULL,"
+            + "category_guessed INTEGER NOT NULL DEFAULT 0)";
 
     SmartPlayDatabase(@NonNull Context context) {
         super(context.getApplicationContext(), DATABASE_NAME, null, VERSION);
@@ -115,6 +116,11 @@ public class SmartPlayDatabase extends SQLiteOpenHelper {
             db.execSQL("ALTER TABLE " + TABLE_EPISODE_EVENT + " ADD COLUMN device_name TEXT");
             db.execSQL("ALTER TABLE " + TABLE_EPISODE_EVENT + " ADD COLUMN speed REAL");
             db.execSQL(CREATE_TABLE_AUDIO_DEVICE_PROFILE);
+        } else if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE " + TABLE_AUDIO_DEVICE_PROFILE
+                    + " ADD COLUMN category_guessed INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("UPDATE " + TABLE_AUDIO_DEVICE_PROFILE + " SET category_guessed = 1"
+                    + " WHERE device_key LIKE 'bt:%' AND category = 'EARBUDS'");
         }
     }
 }

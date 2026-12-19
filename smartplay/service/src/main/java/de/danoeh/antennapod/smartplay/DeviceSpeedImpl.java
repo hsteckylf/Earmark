@@ -203,7 +203,11 @@ public class DeviceSpeedImpl extends DeviceSpeed {
 
     private String categoryOf(AudioOutput output) {
         AudioDeviceProfiles.Profile profile = profile(output.key);
-        return profile == null ? output.category : profile.category;
+        return profile == null || isIdentified(profile, output) ? output.category : profile.category;
+    }
+
+    private static boolean isIdentified(AudioDeviceProfiles.Profile profile, AudioOutput output) {
+        return profile.categoryGuessed && output.categoryKnown;
     }
 
     @Nullable
@@ -219,15 +223,17 @@ public class DeviceSpeedImpl extends DeviceSpeed {
     }
 
     private void register(AudioOutput output) {
-        if (!registered.add(output.key)) {
+        AudioDeviceProfiles.Profile existing = profile(output.key);
+        boolean isNew = existing == null;
+        boolean isIdentified = !isNew && isIdentified(existing, output);
+        if (!registered.add(output.key) && !isNew && !isIdentified) {
             return;
         }
-        boolean isNew = profile(output.key) == null;
         long now = System.currentTimeMillis();
-        if (isNew) {
+        if (isNew || isIdentified) {
             synchronized (this) {
                 cache.put(output.key, new AudioDeviceProfiles.Profile(output.key, output.name, output.category,
-                        null, now));
+                        isNew ? null : existing.speedPercent, now, !output.categoryKnown));
             }
         }
         int percent = percentFor(output);
