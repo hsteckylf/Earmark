@@ -69,7 +69,7 @@ public class AudioOutput {
                     carMode || isCategoryKnown(type, deviceClass));
         } else if (AudioRoute.WIRED.equals(route)) {
             String name = productName.isEmpty() ? context.getString(R.string.device_wired) : productName;
-            return new AudioOutput(KEY_WIRED, name, categoryOf(type, null, carMode), true);
+            return new AudioOutput(wiredKey(type, productName), name, categoryOf(type, null, carMode), carMode);
         } else if (AudioRoute.SPEAKER.equals(route)) {
             return speaker(context);
         }
@@ -111,6 +111,18 @@ public class AudioOutput {
     }
 
     @NonNull
+    static String wiredKey(int deviceType, @NonNull String productName) {
+        switch (deviceType) {
+            case AudioDeviceInfo.TYPE_USB_HEADSET:
+            case AudioDeviceInfo.TYPE_USB_DEVICE:
+            case AudioDeviceInfo.TYPE_USB_ACCESSORY:
+                return productName.isEmpty() ? KEY_WIRED : KEY_WIRED + ":" + productName;
+            default:
+                return KEY_WIRED;
+        }
+    }
+
+    @NonNull
     static String categoryOf(int deviceType, @Nullable Integer bluetoothDeviceClass, boolean carMode) {
         String route = AudioRoute.routeOf(deviceType);
         if (AudioRoute.SPEAKER.equals(route)) {
@@ -140,7 +152,17 @@ public class AudioOutput {
 
     static boolean isCategoryKnown(int deviceType, @Nullable Integer bluetoothDeviceClass) {
         if (bluetoothDeviceClass != null) {
-            return true;
+            switch (bluetoothDeviceClass) {
+                case BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO:
+                case BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER:
+                case BluetoothClass.Device.AUDIO_VIDEO_PORTABLE_AUDIO:
+                case BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO:
+                case BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET:
+                case BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES:
+                    return true;
+                default:
+                    break;
+            }
         }
         switch (deviceType) {
             case AudioDeviceInfo.TYPE_BLE_SPEAKER:

@@ -2,6 +2,7 @@ package de.danoeh.antennapod.ui.screen.smartplay;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Build;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -17,6 +18,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import de.danoeh.antennapod.R;
 import de.danoeh.antennapod.smartplay.AudioOutput;
+import de.danoeh.antennapod.smartplay.DeviceSpeedImpl;
 import de.danoeh.antennapod.smartplay.DeviceSpeedSettings;
 import de.danoeh.antennapod.ui.preferences.preference.MaterialListPreference;
 
@@ -76,7 +78,7 @@ public final class DeviceSpeedPreferences {
         devices.setTitle(R.string.device_speed_devices);
         devices.setSummary(R.string.device_speed_devices_summary);
         devices.setOnPreferenceClickListener(preference -> {
-            DeviceSpeedDialogs.showDevices(fragment.requireContext());
+            DevicesPreferencesFragment.open(fragment, new DevicesPreferencesFragment());
             return true;
         });
         category.addPreference(devices);
@@ -88,6 +90,14 @@ public final class DeviceSpeedPreferences {
             }
             return true;
         });
+
+        Intent intent = fragment.requireActivity().getIntent();
+        String deviceKey = intent.getStringExtra(DeviceSpeedImpl.EXTRA_DEVICE_KEY);
+        if (deviceKey != null) {
+            intent.removeExtra(DeviceSpeedImpl.EXTRA_DEVICE_KEY);
+            DevicesPreferencesFragment.open(fragment, new DevicesPreferencesFragment());
+            DevicesPreferencesFragment.open(fragment, DevicePreferencesFragment.newInstance(deviceKey));
+        }
     }
 
     private static void askForBluetooth(Context context, ActivityResultLauncher<String> launcher) {

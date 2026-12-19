@@ -1,3 +1,5 @@
+> **Earmark is meant to be a replacement for people who love BeyondPod and its smart playlists.**
+>
 > Earmark is a fork of [AntennaPod](https://github.com/AntennaPod/AntennaPod), licensed under GPLv3.
 
 # AntennaPod

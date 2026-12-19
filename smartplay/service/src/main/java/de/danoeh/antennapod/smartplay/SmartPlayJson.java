@@ -51,11 +51,15 @@ public class SmartPlayJson {
 
         JSONArray audioDevices = new JSONArray();
         for (AudioDeviceProfiles.Profile profile : new AudioDeviceProfiles(repository.getDatabase()).getAll()) {
-            audioDevices.put(new JSONObject()
+            JSONObject device = new JSONObject()
                     .put("deviceKey", profile.key)
                     .put("name", profile.displayName)
                     .put("category", profile.category)
-                    .put("speedPercent", profile.speedPercent == null ? JSONObject.NULL : profile.speedPercent));
+                    .put("speedPercent", profile.speedPercent == null ? JSONObject.NULL : profile.speedPercent);
+            if (profile.categoryGuessed) {
+                device.put("categoryGuessed", true);
+            }
+            audioDevices.put(device);
         }
 
         return new JSONObject()
@@ -123,7 +127,7 @@ public class SmartPlayJson {
         for (AudioDeviceProfiles.Profile device : devices) {
             AudioDeviceProfiles.Profile existing = profiles.get(device.key);
             profiles.put(new AudioDeviceProfiles.Profile(device.key, device.displayName, device.category,
-                    device.speedPercent, existing == null ? 0 : existing.lastSeen));
+                    device.speedPercent, existing == null ? 0 : existing.lastSeen, device.categoryGuessed));
         }
         DeviceSpeedImpl.reload();
         Map<String, Feed> feeds = getSubscribedFeeds();
@@ -149,7 +153,7 @@ public class SmartPlayJson {
             throw new JSONException("Invalid speedPercent: " + percent);
         }
         return new AudioDeviceProfiles.Profile(json.getString("deviceKey"), json.getString("name"), category,
-                percent, 0);
+                percent, 0, json.optBoolean("categoryGuessed"));
     }
 
     private static Map<String, Feed> getSubscribedFeeds() {

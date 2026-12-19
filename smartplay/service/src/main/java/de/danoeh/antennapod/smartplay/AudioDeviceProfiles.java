@@ -12,7 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AudioDeviceProfiles {
-    private static final String[] COLUMNS = {"device_key", "display_name", "category", "speed_pct", "last_seen"};
+    private static final String[] COLUMNS = {"device_key", "display_name", "category", "speed_pct", "last_seen",
+        "category_guessed"};
 
     public static class Profile {
         @NonNull
@@ -24,14 +25,16 @@ public class AudioDeviceProfiles {
         @Nullable
         public final Integer speedPercent;
         public final long lastSeen;
+        public final boolean categoryGuessed;
 
         public Profile(@NonNull String key, @NonNull String displayName, @NonNull String category,
-                       @Nullable Integer speedPercent, long lastSeen) {
+                       @Nullable Integer speedPercent, long lastSeen, boolean categoryGuessed) {
             this.key = key;
             this.displayName = displayName;
             this.category = category;
             this.speedPercent = speedPercent;
             this.lastSeen = lastSeen;
+            this.categoryGuessed = categoryGuessed;
         }
     }
 
@@ -63,10 +66,18 @@ public class AudioDeviceProfiles {
         values.put("last_seen", now);
         if (db.update(SmartPlayDatabase.TABLE_AUDIO_DEVICE_PROFILE, values, "device_key = ?",
                 new String[]{output.key}) > 0) {
+            if (output.categoryKnown) {
+                ContentValues identified = new ContentValues();
+                identified.put("category", output.category);
+                identified.put("category_guessed", false);
+                db.update(SmartPlayDatabase.TABLE_AUDIO_DEVICE_PROFILE, identified,
+                        "device_key = ? AND category_guessed = 1", new String[]{output.key});
+            }
             return false;
         }
         values.put("device_key", output.key);
         values.put("category", output.category);
+        values.put("category_guessed", !output.categoryKnown);
         db.insert(SmartPlayDatabase.TABLE_AUDIO_DEVICE_PROFILE, null, values);
         return true;
     }
@@ -74,6 +85,7 @@ public class AudioDeviceProfiles {
     public void setCategory(@NonNull String key, @NonNull String category) {
         ContentValues values = new ContentValues();
         values.put("category", category);
+        values.put("category_guessed", false);
         update(key, values);
     }
 
@@ -95,6 +107,7 @@ public class AudioDeviceProfiles {
         values.put("category", profile.category);
         values.put("speed_pct", profile.speedPercent);
         values.put("last_seen", profile.lastSeen);
+        values.put("category_guessed", profile.categoryGuessed);
         database.getWritableDatabase().insertWithOnConflict(SmartPlayDatabase.TABLE_AUDIO_DEVICE_PROFILE, null,
                 values, SQLiteDatabase.CONFLICT_REPLACE);
     }
@@ -110,7 +123,8 @@ public class AudioDeviceProfiles {
                 COLUMNS, selection, selectionArgs, null, null, "last_seen DESC, device_key")) {
             while (cursor.moveToNext()) {
                 profiles.add(new Profile(cursor.getString(0), cursor.getString(1), cursor.getString(2),
-                        cursor.isNull(3) ? null : cursor.getInt(3), cursor.getLong(4)));
+                        cursor.isNull(3) ? null : cursor.getInt(3), cursor.getLong(4),
+                        cursor.getInt(5) != 0));
             }
         }
         return profiles;

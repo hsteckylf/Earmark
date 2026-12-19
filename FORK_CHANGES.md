@@ -27,7 +27,7 @@ Every upstream AntennaPod file this fork modifies. Use it as the checklist when 
 | `net/download/service/build.gradle` | Dependency on `:smartplay:service-interface` | Lets the two hooks below call SmartPlay |
 | `net/download/service/.../feed/FeedUpdateWorker.java` | `SmartPlayTrigger.onFeedsRefreshed` call after the auto-download in `doWork` | Prunes the episode history and saves episode numbers after a refresh. It no longer regenerates the queue: only finished downloads do, so a refresh that finds nothing new keeps your manual order |
 | `net/download/service/.../episode/EpisodeDownloadWorker.java` | `SmartPlayTrigger.onEpisodeDownloaded` call after a successful download in `performDownload` | Cleans up old downloads and regenerates the queue after a download |
-| `README.md` | Fork notice at the top | Identifies this repo as a fork of AntennaPod (GPLv3) |
+| `README.md` | Tagline and fork notice at the top | Says who Earmark is for, and identifies this repo as a fork of AntennaPod (GPLv3) |
 | `CLAUDE.md` | "Fork rules" section below `@AGENTS.md` | Fork-specific instructions for Claude Code |
 | `app/.../ui/screen/preferences/MainPreferencesFragment.java` | App ID check uses Earmark's hashes and wording; Contribute opens `fork_source_url`; User forum has no click listener | Earmark passes the check, and anyone who forks Earmark gets the same reminder |
 | `ui/preferences/src/main/res/xml/preferences.xml` | User forum entry hidden | Earmark users should not ask the AntennaPod forum for support |
